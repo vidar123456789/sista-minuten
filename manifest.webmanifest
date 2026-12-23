@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Sista minuten",
+  "short_name": "Sista minuten",
+  "description": "Fotboll elva mot elva. Bygg ditt lag, öppna paket och klättra i ligan.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#22123a",
+  "theme_color": "#22123a",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

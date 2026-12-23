@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Sista minuten</title>
+<meta name="description" content="Fotboll elva mot elva. Bygg ditt lag, öppna paket och klättra i ligan."><meta name="theme-color" content="#22123a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--dark:#22123a;--hot:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#3a2358;color:var(--ink);font:600 18px/1.35 "Saira Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:12px 14px;display:flex;flex-direction:column;align-items:center}
+#board{display:flex;font-size:20px;line-height:1;font-weight:800;border-radius:6px;overflow:hidden}
+#board span{padding:9px 11px;background:var(--dark)}
+#board .h{border-left:7px solid #ffd21f}#board .a{border-right:7px solid #9a5cff}
+#board .s{background:#fff;color:var(--dark)}
+#clock{min-width:66px;text-align:center;font-variant-numeric:tabular-nums}
+#clock.hot{background:#e0263c}
+#row{margin-top:7px;font-size:16px;padding:3px 11px;border-radius:6px;background:#22123a99}
+#hint{margin-top:10px;font-size:21px;text-align:center;text-shadow:0 2px 6px #000b;max-width:22em;text-wrap:balance;padding:3px 13px;border-radius:6px;background:#22123a99}#hint:empty{display:none}
+#mute{position:fixed;top:8px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#22123a99;color:#fff;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+#mute svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:60px 20px max(26px,5vh);text-align:center;background:linear-gradient(#22123a00,#22123ae6 38%)}
+h1,#big{font-size:clamp(52px,15vw,104px);line-height:.92;font-weight:800;margin:0}
+#panel p{margin:10px auto 0;max-width:26em;text-wrap:balance}
+#panel button{min-height:54px;padding:0 30px;border:0;border-radius:8px;background:#ffffff26;color:#fff;font-family:inherit;font-weight:800;font-size:22px;line-height:1;cursor:pointer}
+#panel #go{background:var(--hot);color:var(--dark)}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+#lvl{display:inline-flex;margin-top:12px;border-radius:8px;overflow:hidden;background:#ffffff1f}
+#panel #lvl button{min-height:44px;font-size:18px;padding:0 20px;border-radius:0;background:none}
+#panel #lvl [aria-pressed=true]{background:#fff;color:var(--dark)}
+#pause{position:fixed;top:8px;left:10px;height:44px;width:44px;border:0;border-radius:50%;background:#22123a99;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+#pause i{width:14px;height:16px;border:solid #fff;border-width:0 5px}
+#me{position:fixed;left:-13px;top:-12px;width:26px;height:24px;background:#ffc91f;clip-path:polygon(0 0,100% 50%,0 100%,28% 50%);pointer-events:none}#me[hidden]{display:none}
+#radar{position:fixed;left:10px;top:60px;width:72px;height:108px;border-radius:6px;pointer-events:none}
+#fade{position:fixed;inset:0;background:#1a0f2c;opacity:0;transition:opacity .22s;pointer-events:none}#fade.on{opacity:1}
+#wipe{position:fixed;inset:-5% -20%;pointer-events:none;visibility:hidden;background:linear-gradient(90deg,#fff 0 4%,var(--c,#ffd21f) 4% 20%,var(--dark) 20% 80%,var(--c,#ffd21f) 80% 96%,#fff 96%)}
+#wipe.go{animation:wipe .62s linear}@keyframes wipe{0%{visibility:visible;transform:translateX(-125%) skewX(-14deg)}42%,58%{transform:translateX(0) skewX(-14deg)}100%{visibility:visible;transform:translateX(125%) skewX(-14deg)}}
+#rep{position:fixed;left:14px;right:14px;bottom:max(24px,4vh);pointer-events:none;display:grid;justify-items:center;gap:7px;text-align:center}
+#rep div{display:flex;max-width:100%;border-radius:6px;overflow:hidden;font-weight:800;font-size:20px;line-height:1.15}#rep b,#rep span{padding:9px 13px}#rep b{background:var(--hot);color:var(--dark)}#rep span{background:var(--dark)}#rep p{margin:0;font-size:16px;text-shadow:0 1px 4px #000}@media(max-height:480px){#rep{bottom:14px;justify-items:start;gap:4px}#rep div{font-size:16px}#rep b,#rep span{padding:6px 10px}#rep p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#wipe{inset:0;background:var(--dark)}@keyframes wipe{0%{visibility:visible;transform:none;opacity:0}42%,58%{transform:none;opacity:1}100%{visibility:visible;transform:none;opacity:0}}}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#keys{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:center;margin:14px 0 0;text-align:left}
+#keys dt{color:var(--hot)}#keys dd{margin:0}
+.btn{position:fixed;border-radius:50%;border:3px solid #fff;color:#fff;font-family:inherit;font-weight:800;font-size:22px;line-height:1;display:grid;place-items:center;touch-action:none;background:#22123a80;padding:0}
+#shoot{right:20px;bottom:34px;width:104px;height:104px;background:#e0263cc7}
+#feint{right:128px;bottom:22px;width:76px;height:76px;font-size:17px}
+#feint.wait{opacity:.4}
+#pass{right:110px;bottom:112px;width:80px;height:80px;font-size:19px;background:#2466d1c7}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border:3px solid #ffffff99;border-radius:50%;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#ffffffcc}
+body:not(.touch) .btn{display:none}
+#tag{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:#22123ab3;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
+#team{position:fixed;inset:0;background:#22123a;overflow-y:auto;display:flex;flex-direction:column;padding:10px 14px 14px;gap:10px}
+#team header{display:flex;align-items:center;gap:12px}
+#team button,#team input{font:800 18px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;border:0;border-radius:8px}
+#team button{cursor:pointer}
+#tback{min-height:44px;padding:0 18px;background:#ffffff26}
+#team input{user-select:text;-webkit-user-select:text;background:#ffffff14;padding:0 10px;min-height:44px;width:100%}
+#team input:focus{outline:3px solid var(--hot)}
+#team #tname{flex:1;font-size:23px}#team header{gap:9px}#team header button{padding:0 12px}
+#tp{white-space:nowrap}#tpts{font-size:28px;color:var(--hot);font-variant-numeric:tabular-nums}
+#tmain{flex:1;display:grid;grid-template-rows:minmax(450px,1fr) auto;gap:12px;width:100%;max-width:1000px;margin:0 auto}
+#pitch{position:relative;border-radius:8px;border:2px solid #f4fff0cc;background:linear-gradient(#f4fff0cc,#f4fff0cc) 50% 50%/100% 2px no-repeat,radial-gradient(circle,#0000 43px,#f4fff0cc 44px 45px,#0000 46px) 50% 50%/100% 100%,repeating-linear-gradient(#3f9a45 0 9.090%,#49a94d 9.090% 18.180%)}
+#team .spot{position:absolute;transform:translate(-50%,-50%);width:min(64px,18.5%);height:86px;padding:0;overflow:hidden;border-radius:7px;color:#22123a;background:linear-gradient(155deg,#ffffffb8,#fff0 45%,#0000001f),var(--r);box-shadow:0 4px 10px #0006}
+.spot b{position:absolute;left:4px;top:3px;font-size:21px;line-height:1;z-index:1;text-shadow:0 0 4px #fff,0 0 2px #fff}
+.spot img{position:absolute;left:-6%;top:5px;width:122%;max-width:none;aspect-ratio:1}.spot img:not([src]),.card img:not([src]){visibility:hidden}
+.spot span{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:15px;line-height:20px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#22123a;color:#fff}
+#team .spot[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px;transform:translate(-50%,-50%) scale(1.09);z-index:2}.spot[aria-pressed=true] span{background:#fff;color:#22123a}
+#team .card{display:block;animation:none;text-align:center;padding:5px 5px 7px}#team .card p{grid-column:auto;grid-template-columns:1fr 1fr;font-size:14px;margin-top:4px}#team .card>b{font-size:28px;left:8px;top:5px}#pbig{flex:0 0 118px!important}#pbig img{min-height:108px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 9px}#team .pc{width:auto;gap:6px}
+#phead{display:flex;gap:12px;align-items:center}#phead>div{flex:1}
+#team #pname{font-size:22px}#ppos{display:block;margin-top:3px;font-size:16px;color:#d9cdec}
+#attrs{margin-top:8px;display:grid;gap:6px}
+.attr{display:grid;grid-template-columns:76px 1fr 108px;gap:10px;align-items:center}
+.bar{display:flex;gap:3px}.bar i{flex:1;height:14px;border-radius:2px;background:#ffffff24}.bar .on{background:var(--hot)}
+#team .up{min-height:44px;background:var(--hot);color:#22123a;font-size:17px}#team .up:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}
+#ptip{margin:8px 0 0;font-size:16px;color:#d9cdec}#ptip:empty{display:none}
+#tfoot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:10px;font-size:16px;color:#d9cdec}
+#kits{display:flex;gap:4px}#team .kit{width:44px;height:44px;border:2px solid #ffffff59;border-radius:10px;transform:scale(.86)}#team .kit[aria-pressed=true]{border-color:#22123a;box-shadow:0 0 0 3px #fff}
+@media(min-width:700px){#tmain{grid-template:1fr/1fr 1fr}#card{align-self:start}#pitch{align-self:start;height:clamp(450px,100vh - 80px,640px)}}@media(min-width:700px) and (min-height:560px){#pitch{position:sticky;top:0}}
+@media(min-width:700px) and (max-height:480px){#team{padding-top:6px;gap:6px}#attrs{gap:3px;margin-top:4px}#tfoot,#ptip{margin-top:4px}}
+#tpack{min-height:44px;padding:0 16px;background:var(--hot)!important;color:var(--dark)!important}
+#bench{margin-top:12px;display:grid;gap:6px}#bench h3{margin:0;font-size:18px}
+#team .in,#team .sell{min-height:44px;font-size:16px;padding:0 10px;background:#ffffff26}#team .in{background:#fff;color:var(--dark)}.sell.sure{background:#e0263c!important;color:#fff!important}
+.packing #hud,.packing #radar,.packing #pause,.packing #tag,.packing #me,.packing .btn{display:none!important}
+#pk{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;touch-action:none;text-align:center}
+#pk button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:#ffffff2b;color:#fff;font:800 20px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}
+#pk .in{background:#fff;color:var(--dark)}#pk .main{background:var(--hot);color:var(--dark)}#pk button:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}
+#pk header{display:flex;align-items:center;gap:14px;padding:8px 64px 8px 10px;font-size:18px}#pk header b{font-size:26px;color:var(--hot);font-variant-numeric:tabular-nums}
+#pkShop{margin-top:auto;padding:46px 16px max(18px,3vh);background:linear-gradient(#22123a00,#22123af0 26%)}
+.packing #mute{z-index:3}#pkTabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr);max-width:440px;margin:0 auto;border-radius:8px;overflow:hidden;background:#ffffff1f}#pk #pkTabs button{border-radius:0;background:none;padding:0 4px;font-size:18px}#pk #pkTabs [aria-pressed=true]{background:#fff;color:var(--dark)}
+#pkTxt{margin:12px 0 8px;font-size:20px}
+#pkOdds{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:440px;margin:0 auto 4px}#pkOdds div{border-top:5px solid var(--r);background:#ffffff14;border-radius:4px;padding:5px 0}#pkOdds dt{font-size:15px}#pkOdds dd{margin:0;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+#pkShop small{display:block;font-size:15px;color:#d9cdec;margin-bottom:12px}#pk #pkBuy{min-height:56px;font-size:23px;width:100%;max-width:440px}
+#pkTip{position:absolute;left:0;right:0;bottom:max(40px,8vh);margin:0;font-size:24px;font-weight:800;text-shadow:0 2px 8px #000}
+#reels{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;--h:min(30vw,132px,25vh)}
+.reel{position:relative;width:calc(var(--h)*.92);height:calc(var(--h)*2.3);overflow:hidden;border-radius:12px;background:#120a22;box-shadow:0 0 0 3px #ffffff40;transition:box-shadow .2s}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(#120a22f2,#120a2200 27% 73%,#120a22f2)}
+.reel.hit{box-shadow:0 0 0 5px var(--r),0 0 46px 4px var(--r);animation:hit .4s}@keyframes hit{40%{transform:scale(1.09)}}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.tile{height:var(--h);padding:5px}.tile div{height:100%;border-radius:9px;display:grid;place-content:center;color:#22123a;background:linear-gradient(150deg,#fff9,#fff0 45%),var(--r);line-height:1}.tile b{font-size:calc(var(--h)*.44);font-weight:800}.tile span{font-size:calc(var(--h)*.15)}
+#pkWalk{position:absolute;inset:0;pointer-events:none;text-shadow:0 3px 14px #000c}#pkWalk>*{position:absolute;left:0;right:0;opacity:0}#pkWalk .on{opacity:1;animation:slam .34s cubic-bezier(.2,1.5,.4,1)}@keyframes slam{0%{transform:scale(2.300);opacity:0}}
+#wHint{top:30%;font-size:clamp(44px,13vw,84px);font-weight:800;line-height:1}#wName{bottom:13%;font-size:clamp(50px,15vw,96px);font-weight:800;line-height:.9}#wName small{display:table;font-size:.4em;line-height:1;color:var(--dark);background:var(--r);margin:12px auto 0;padding:7px 16px;border-radius:8px;text-shadow:none}
+#pkSum{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:58px 10px 14px;background:#22123a99}
+#cards{display:flex;justify-content:center;gap:9px;perspective:900px}.pc{width:min(31%,176px);display:grid;gap:7px;align-content:start}
+.card{position:relative;border-radius:10px;padding:6px 6px 8px;color:#22123a;background:linear-gradient(155deg,#ffffffb8,#fff0 42%,#0000001f),var(--r);animation:flip .55s backwards cubic-bezier(.2,.9,.3,1.2);box-shadow:0 8px 22px #0007}.card.shine{box-shadow:0 0 30px var(--r),0 8px 22px #0007}@keyframes flip{0%{transform:rotateY(105deg) translateY(30px);opacity:0}}
+.card>b{position:absolute;left:9px;top:5px;font-size:32px;line-height:1;z-index:1}.card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:bottom}.card strong{display:block;font-size:21px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card em{display:block;font-style:normal;font-size:14px;line-height:1.15}
+.card p{margin:5px 0 0;display:grid;grid-template-columns:1fr 1fr;font-size:14px;line-height:1.25;border-top:2px solid #22123a40;padding-top:4px}
+.pc small{font-size:14px;line-height:1.2;min-height:2.400em;display:grid;place-items:center}#pk .pc button{min-height:44px;font-size:17px;padding:0 4px}
+#sumActs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#pkFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+@media(max-height:480px){#pkShop{position:absolute;right:0;top:0;bottom:0;width:54%;margin:0;padding:54px 14px 8px 40px;background:linear-gradient(90deg,#22123a00,#22123af0 22%);display:flex;flex-direction:column;justify-content:center}#pkTxt{margin:6px 0;font-size:17px}#pk #pkTabs button{min-height:44px}#pkOdds div{padding:1px 0}#pkOdds{width:100%}#pkShop small{margin-bottom:5px}#pk #pkBuy{min-height:46px}
+#reels{--h:min(20vw,36vh)}#wHint{top:18%}#wName{bottom:6%;font-size:46px}#pkTip{bottom:14px}#pkSum{padding:6px 60px;gap:8px}.pc{width:158px;gap:4px}.pc small{min-height:0}.card{display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;padding:4px 6px}.card>b{left:7px;top:3px;font-size:24px}.card img{grid-row:1/3}.card p{grid-column:1/3;grid-template-columns:repeat(4,auto);font-size:12px;margin:2px 0 0}.pc div.two{display:flex;gap:4px}.pc .two button{flex:1}}
+.pc .two{display:grid;gap:6px}
+#lvlTip{margin-top:12px;font-size:16px;color:#d9cdec}#lvlTip+#lvl{margin-top:4px}
+#league{position:fixed;inset:0;background:#22123a;overflow-y:auto;display:flex;flex-direction:column;padding:10px 14px 16px;gap:12px}
+#league button{min-height:46px;padding:0 18px;border:0;border-radius:8px;background:#ffffff26;color:#fff;font:800 19px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}#league .main{background:var(--hot);color:var(--dark);min-height:56px;font-size:23px;padding:0 30px}
+#league header{display:flex;align-items:center;gap:12px}#lgInfo{font-size:16px;color:#d9cdec;white-space:nowrap}
+#lgSteps{flex:1;display:flex;align-items:flex-end;gap:4px;height:46px}#lgSteps span{flex:1;height:calc(12px + var(--i)*4px);border-radius:4px;background:#ffffff24}#lgSteps .past{background:#ffffff80}
+#lgSteps .on{flex:0 0 auto;height:34px;padding:0 11px;background:#fff;color:var(--dark);font-weight:800;font-size:19px;display:grid;place-items:center;white-space:nowrap}#lgSteps .rise{animation:rise .8s .25s backwards cubic-bezier(.2,1.5,.4,1)}#lgSteps .fall{animation:rise .8s .25s backwards reverse}@keyframes rise{0%{transform:translateY(40px);opacity:0}}
+#lgMain{display:grid;gap:14px;width:100%;max-width:980px;margin:0 auto}#lgCard{text-align:center;background:linear-gradient(160deg,#3f8a45,#286b3a);border-radius:12px;padding:16px 14px}#lgCard p{margin:0;font-size:17px}#lgFoe{margin:2px 0 14px;font-size:32px;line-height:1.05;font-weight:800;text-wrap:balance}#lgCard #lgKey{margin-top:12px;font-size:16px;line-height:1.25;text-wrap:balance}
+#league table{border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums}#league th{font-size:15px;color:#d9cdec;padding:2px 3px}#league abbr{text-decoration:none}#league td{text-align:center;padding:7px 3px;border-top:1px solid #ffffff1f}#league .nm{text-align:left;width:46%}#league td.nm{font-weight:800;font-size:19px}#lgRows i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:9px}
+#lgRows .pt{font-weight:800;font-size:20px}#lgRows .me{background:#ffffff26}#lgRows td:first-child{border-left:5px solid #0000}#lgRows .up td:first-child{border-left-color:#4fd66b}#lgRows .down td:first-child{border-left-color:#ff5468}#lgRows .cut td{border-bottom:2px dashed #ffffff73}
+#lgEnd{margin:auto;text-align:center;padding:20px 0}#lgEnd p{margin:0;font-size:22px}#leBig{font-size:clamp(56px,16vw,120px);line-height:.95;font-weight:800;margin:8px 0 14px;animation:slam .45s .3s backwards cubic-bezier(.2,1.5,.4,1)}#lgEnd.good #leBig{color:var(--hot)}#lgEnd.bad #leBig{color:#ff8794}#lgEnd button{margin-top:26px}
+@media(min-width:700px){#lgMain{grid-template-columns:2fr 3fr;align-items:start}}@media(max-height:480px){#league{gap:6px;padding-top:6px}#league td{padding:3px}#league table{font-size:16px}#league td.nm,#lgRows .pt{font-size:16px}#lgCard{padding:10px}#lgFoe{font-size:25px;margin-bottom:8px}#lvlTip{display:none}#league .main{min-height:46px}}
+[hidden]{display:none!important}
+@media(max-height:480px){h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Fotbollsplan i 3D"></canvas>
+<div id="hud">
+  <div id="board"><span class="h" id="homeName">NOR</span><span class="s" id="score">1–1</span><span class="a" id="awayName">SOL</span><span id="clock">89:50</span></div>
+  <div id="row" hidden>Segrar i rad <b id="streak">0</b>, bäst <b id="best">0</b></div>
+  <div id="hint" aria-live="polite"></div>
+</div>
+<button id="mute" aria-pressed="false" aria-label="Stäng av ljudet"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
+<canvas id="radar" hidden></canvas><i id="me" hidden></i><div id="tag" hidden></div><button id="pause" aria-label="Pausa" hidden><i></i></button>
+<div id="stick" hidden><i></i></div>
+<button class="btn" id="feint" hidden>Finta</button>
+<button class="btn" id="pass" hidden>Passa</button>
+<button class="btn" id="shoot" hidden>Skjut</button>
+<div id="fade"></div>
+<div id="rep" hidden><div><b>Repris</b><span id="repTxt"></span></div><p id="repTip"></p></div><div id="wipe"></div>
+<div id="panel">
+  <h1 id="big">Sista minuten</h1>
+  <p id="info">Spela en hel match, eller avgör en på tio sekunder.</p>
+  <div id="lvlTip"></div><div id="lvl" role="group" aria-label="Motstånd"><button id="lv0">Lätt</button><button id="lv1">Medel</button><button id="lv2">Svår</button></div>
+  <dl id="keys"></dl>
+  <div id="acts"><button id="go">Spela ligan</button><button id="go5" hidden>Vänskapsmatch</button><button id="go2">Sista minuten</button><button id="go3" hidden>Mitt lag</button><button id="go4" hidden>Paket</button></div>
+</div>
+<section id="team" aria-label="Mitt lag" hidden>
+  <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
+  <div id="tmain">
+    <div id="pitch"></div>
+    <div id="card">
+      <div id="phead"><div id="pbig" class="card"><b id="prate"></b><img id="pface" alt=""><strong id="pbn"></strong><em id="pbr"></em></div><div><input id="pname" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Spelarens namn"><span id="ppos"></span></div></div>
+      <div id="attrs"></div><p id="ptip"></p><div id="bench"></div>
+      <div id="tfoot"><div id="kits" role="group" aria-label="Tröjfärg"></div><span id="trec"></span></div>
+    </div>
+  </div>
+</section>
+<section id="league" aria-label="Ligan" hidden>
+  <header><button id="lgBack" type="button">Meny</button><div id="lgSteps"></div><span id="lgInfo"></span></header>
+  <div id="lgMain">
+    <div id="lgCard"><p id="lgNext"></p><h2 id="lgFoe"></h2><button id="lgPlay" class="main" type="button"></button><p id="lgKey"></p></div>
+    <table><thead><tr><th></th><th class="nm">Lag</th><th><abbr title="Spelade">S</abbr></th><th><abbr title="Vunna">V</abbr></th><th><abbr title="Oavgjorda">O</abbr></th><th><abbr title="Förlorade">F</abbr></th><th><abbr title="Målskillnad">+/−</abbr></th><th>P</th></tr></thead><tbody id="lgRows"></tbody></table>
+  </div>
+  <div id="lgEnd" hidden><p id="leSub"></p><h2 id="leBig"></h2><p id="lePrize"></p><button id="leGo" class="main" type="button"></button></div>
+</section>
+<section id="pk" aria-label="Paket" hidden>
+  <div id="reels" hidden></div>
+  <div id="pkWalk" hidden><div id="wHint"></div><div id="wName"></div></div>
+  <div id="pkSum" hidden><div id="cards"></div><div id="sumActs"><button id="again" class="main" type="button"></button><button id="pkDone" type="button">Klar</button></div></div>
+  <header id="pkTop"><button id="pkBack" type="button">Tillbaka</button><div><b id="pkPts">0</b> poäng</div></header>
+  <div id="pkShop"><div id="pkTabs" role="group" aria-label="Välj paket"></div><p id="pkTxt"></p><dl id="pkOdds"></dl><small>Chans till minst en i paketet</small><button id="pkBuy" class="main" type="button"></button></div>
+  <p id="pkTip" aria-live="polite" hidden></p><div id="pkFlash"></div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+if(!window.THREE){$('info').textContent='3D-motorn kunde inte laddas. Kontrollera uppkopplingen och ladda om sidan.';$('go').hidden=true;throw new Error('three.js saknas')}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,ease=(r,dt)=>1-Math.exp(-r*dt),rnd=(a,b)=>a+Math.random()*(b-a);
+let store={best:0,mute:false};try{Object.assign(store,JSON.parse(localStorage.getItem('sista')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('sista',JSON.stringify(store))}catch{}};
+
+// ---------- Inställningar att skruva på ----------
+const CFG={time:10,run:7.2,burst:11.500,burstTime:.34,burstWait:.95,shot:26,aimTime:1.900,aimSlow:.1,windup:.26,lunge:.32};
+const GW=3.660,GH=2.440,BR=.16,GRAV=9.800,LEN=105,HW=34; // halva målbredden, målhöjd, bollens radie. Målet ligger på z = 0 och man anfaller mot -z.
+
+// ---------- Scen ----------
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+const L=c=>new THREE.Color(c).convertSRGBToLinear(); // färger anges som i CSS
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,400);
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const M=c=>new THREE.MeshStandardMaterial({color:L(c),roughness:.75});
+const mesh=(g,m,x=0,y=0,z=0,sh=true)=>{const a=new THREE.Mesh(g,m);a.position.set(x,y,z);a.castShadow=sh;return a};
+</script>
+<script src="arena.js"></script>
+<script src="man.js"></script>
+<script src="heads.js"></script>
+<script src="players.js"></script>
+<script src="real.js"></script>
+<script>
+// mål och nät
+const white=lit({color:L('#f4f4f4'),roughness:.3}),post=(l,x,y,z,rz=0,rx=0)=>{const a=mesh(new THREE.CylinderGeometry(.07,.07,l,10),white,x,y,z);a.rotation.set(rx,0,rz);scene.add(a)};
+for(const z of[0,LEN]){post(GH,-GW-.07,GH/2,z);post(GH,GW+.07,GH/2,z);post(GW*2+.28,0,GH+.05,z,Math.PI/2)}
+const nv=[];{const D=2,q=(f,n,m)=>{for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const p=f(i/n,j/m);if(i<n)nv.push(...p,...f((i+1)/n,j/m));if(j<m)nv.push(...p,...f(i/n,(j+1)/m))}};
+  q((a,b)=>[mix(-GW,GW,a),b*GH*.92,-D],30,10);q((a,b)=>[mix(-GW,GW,a),mix(GH,GH*.92,b),-D*b],30,8);for(const s of[-1,1])q((a,b)=>[s*GW,b*mix(GH,GH*.92,a),-D*a],8,10)}
+const net=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(nv,3)),new THREE.LineBasicMaterial({color:'#e9edf5',transparent:true,opacity:.42,depthWrite:false}));net.frustumCulled=false;scene.add(net);
+const net2=new THREE.LineSegments(net.geometry.clone(),net.material);net2.frustumCulled=false;net2.rotation.y=Math.PI;net2.position.z=LEN;scene.add(net2);
+function bulge(x,y,s,n=net){const a=n.geometry.attributes.position;for(let i=0;i<nv.length;i+=3){const d=(nv[i]-x)**2+(nv[i+1]-y)**2;a.array[i+2]=nv[i+2]+(nv[i+2]<-.3?-s*Math.exp(-d/1.200):0)}a.needsUpdate=true}
+
+// ---------- Figurer ----------
+const P={h:human({shirt:'#ffd21f',shorts:'#22123a',sock:'#ffd21f',skin:'#c98a5e',hair:'#1b1326',ink:'#22123a',n:'10',name:'Ståhl',seed:9,hd:true}),x:0,z:30,vx:0,vz:0,dir:Math.PI,burst:0,wait:0,bx:0,bz:0,kick:0};
+const looks=[['#f2c39b','#7a4a22','4'],['#8a5636','#1b1326','5'],['#ffdcbc','#d9a441','2']];
+const D=looks.map(([skin,hair,n])=>({h:human({team:1,name:{4:'Novak',5:'Brandt',2:'Costa'}[n],shirt:'#8a4bf0',shorts:'#ffffff',sock:'#8a4bf0',skin,hair,ink:'#fff',n}),on:false}));
+const K={h:human({shirt:'#ff6a2b',shorts:'#22123a',sock:'#ff6a2b',skin:'#ffdcbc',hair:'#5a2d14',ink:'#fff',n:'1',glove:true})};
+const ring=mesh(new THREE.RingGeometry(.62,.82,28),new THREE.MeshBasicMaterial({color:L('#ff2b45'),transparent:true,opacity:.9,depthWrite:false}),0,.03,0,false);ring.rotation.x=-Math.PI/2;scene.add(ring);
+const B={m:mesh(new THREE.SphereGeometry(BR,28,20),lit({map:ballTex,roughness:.38})),x:0,y:BR,z:0,vx:0,vy:0,vz:0};scene.add(B.m);
+const trail=[...Array(16)].map((_,i)=>{const a=mesh(new THREE.SphereGeometry(BR*(1-i/20),8,6),new THREE.MeshBasicMaterial({color:L('#ffd21f'),transparent:true,opacity:.5*(1-i/16),depthWrite:false}),0,-5,0,false);scene.add(a);return a});
+const aimer=new THREE.Group();aimer.add(mesh(new THREE.RingGeometry(.88,1,36),new THREE.MeshBasicMaterial({color:L('#ffd21f'),depthTest:false,transparent:true}),0,0,0,false),mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({color:'#fff',depthTest:false,transparent:true}),0,0,0,false));aimer.renderOrder=9;aimer.children.forEach(c=>c.renderOrder=9);scene.add(aimer);
+const CN=170,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({color:'#fff',side:THREE.DoubleSide}),CN),cp=[...Array(CN)].map(()=>({y:-9}));conf.frustumCulled=false;{const c=new THREE.Color();for(let i=0;i<CN;i++)conf.setColorAt(i,c.copy(L(['#ffd21f','#fff','#ff6a2b','#e0263c'][i%4])))}scene.add(conf);
+
+// ---------- Omgång ----------
+const G={st:'menu',lvl:0,clock:CFG.time,ax:0,ay:1,aimT:0,slow:0,t:0,end:0,win:false,shake:0,net:0,nx:0,ny:0,cheer:0,near:0,cut:0};
+let MODE='min';
+function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('lvlTip').hidden=!menu;$('panel').hidden=false}
+function mainMenu(){MODE='min';Match.leave();G.lvl=0;setup();G.st='menu';$('score').textContent='1–1';$('row').hidden=true;say('');touchUi();
+  openPanel({head:'Sista minuten',txt:`${League.label()}. Två lag går upp, två åker ner.`,a:'Spela ligan',af:()=>League.open(),b:'Sista minuten',bf:()=>{G.lvl=0;start()},c:'Mitt lag',cf:()=>Team.open(),menu:true});Team.apply()}
+const inp={x:0,z:0,keys:{}};
+const isPlay=()=>G.st==='play'||G.st==='aim';
+function setup(){
+  const l=G.lvl,wing=l>1&&l%3===2,s=Math.random()<.5?-1:1;
+  Object.assign(P,{x:wing?s*19:rnd(-7,7),z:wing?24:31,vx:0,vz:-3,dir:Math.PI,burst:0,wait:0,kick:0});
+  const n=l===0?1:l<4?(wing?2:1):l<7?2:3;
+  P.h.r.visible=K.h.r.visible=true;D.forEach((d,i)=>{d.on=i<n;d.h.r.visible=d.on;Object.assign(d,{st:'run',t:0,vx:0,vz:0,ready:.5,sp:Math.min(6.900,5.400+l*.14),tx:P.x,tz:P.z});
+    if(l===0){d.x=P.x+3*s;d.z=P.z+3}
+    else{const k=[.52,.72,.36][i];d.x=P.x*(1-k)+(i===0?0:(i===1?-1:1)*3.500);d.z=P.z*(1-k)+2}});
+  Object.assign(K,{x:0,z:.9,st:'set',t:0,dir:0,ty:1,react:Math.max(.13,.34-l*.022),pow:Math.min(1.050,.72+l*.035)});
+  B.x=P.x;B.z=P.z-.8;B.y=BR;B.vx=B.vy=B.vz=0;Object.assign(G,{clock:CFG.time,slow:0,end:0,win:false,net:0,cheer:0,cut:0});bulge(0,0,0);trail.forEach(t=>t.position.y=-5);cp.forEach(c=>c.y=-9);
+}
+function start(){MODE='min';$('row').hidden=false;hud();setup();G.st='play';$('panel').hidden=true;$('score').textContent='1–1';touchUi();sound('whistle');
+  say(G.lvl===0?(touch?'Dra till vänster för att springa mot målet':'Spring med W A S D eller pilarna'):G.lvl===1?(touch?'Röd ring: backen går in. Tryck på Finta!':'Röd ring: backen går in. Finta med mellanslag!'):['Friläge','En back kvar','Från kanten','Två backar','Hela försvaret'][G.lvl>=7?4:G.lvl%3===2?2:G.lvl>=4?3:1])}
+const say=t=>{$('hint').textContent=t};
+function finish(win,head,txt){
+  if(G.st==='end')return;G.st='end';G.end=0;G.win=win;inp.x=inp.z=0;aimPtr=null;stick(null);
+  if(win){G.lvl++;if(G.lvl>store.best){store.best=G.lvl;save()}$('score').textContent='2–1';G.cheer=1;G.shake=.5;sound('goal');party()}else sound('groan');
+  const run=G.lvl;if(!win)G.lvl=0;hud();say('');touchUi();
+  G.show={head,txt:win?txt:txt+(run?` Du vann ${run} ${run>1?'matcher':'match'} i rad.`:''),btn:win?'Nästa chans':'Försök igen'}}
+function hud(){$('streak').textContent=G.lvl;$('best').textContent=store.best}
+function party(){for(const c of cp)Object.assign(c,{x:rnd(-7,7),y:rnd(3,9),z:rnd(-2,9),vx:rnd(-1,1),vy:rnd(-1,2),vz:rnd(-1,1),r:rnd(0,6)})}
+
+function feint(){
+  if(G.st!=='play'||P.wait>0)return;let x=inp.x,z=inp.z;const d=near();
+  if(Math.abs(x)<.35){const s=d?Math.sign(P.x-d.x)||1:1;x=Math.abs(P.x)>15?-Math.sign(P.x):s;z=-.5}
+  const n=Math.hypot(x,z)||1;P.bx=x/n;P.bz=z/n;P.burst=CFG.burstTime;P.wait=CFG.burstWait;sound('touch')}
+const near=()=>D.filter(d=>d.on&&d.st!=='down').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
+const spread=()=>{const d=Math.hypot(P.x,P.z),n=near(),q=n?Math.hypot(n.x-P.x,n.z-P.z):9;return .12+d*.021+(q<2.500?(2.500-q)*.14:0)};
+function aim(){if(G.st!=='play')return false;G.st='aim';G.aimT=0;G.ax=clamp(P.x*.1,-1,1);G.ay=1.100;sound('heart');say('Dra för att sikta, släpp för att skjuta');return true}
+function shoot(){
+  if(G.st!=='aim')return;const r=spread(),a=Math.random()*6.283,q=Math.sqrt(Math.random())*r;
+  const tx=G.ax+Math.cos(a)*q,ty=Math.max(BR,G.ay+Math.sin(a)*q),dz=-B.z,dist=Math.hypot(tx-B.x,dz),T=Math.max(.12,dist/CFG.shot);
+  B.vx=(tx-B.x)/T;B.vz=dz/T;B.vy=(ty-B.y+.5*GRAV*T*T)/T;P.kick=.45;P.dir=Math.atan2(B.vx,B.vz);G.st='shot';G.t=0;G.slow=.35;say('');sound('kick');touchUi();
+  // målvakten läser skottet efter sin reaktionstid
+  const tk=(K.z-B.z)/B.vz;K.st='read';K.t=K.react+rnd(0,.07);K.hx=B.x+B.vx*tk;K.hy=Math.max(BR,B.y+B.vy*tk-.5*GRAV*tk*tk)}
+
+function step(real){
+  const slow=G.st==='aim'?CFG.aimSlow:G.slow>0?.3:1,dt=real*slow;G.slow-=real;G.near+=((isPlay()?clamp(1-Math.hypot(P.x,P.z)/34,0,1):0)-G.near)*ease(3,real);
+  if(G.st==='menu'){for(const h of[P,...D,K])pose(h.h,0,dt);return}
+  if(isPlay()){G.clock-=dt;if(G.st==='aim'){G.aimT+=real;if(G.aimT>CFG.aimTime){aimPtr=null;shoot()}}else if(G.clock<=0){G.clock=0;sound('whistle');finish(false,'Slutsignal','Du hann inte skjuta.');}}
+  // spelaren
+  P.wait-=dt;P.burst-=dt;P.kick-=dt;let mx=inp.x,mz=inp.z;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
+  if(isPlay()){
+    if(P.burst>0){P.vx=mix(P.vx,P.bx*CFG.burst,ease(26,dt));P.vz=mix(P.vz,P.bz*CFG.burst,ease(26,dt))}
+    else{const k=ease(ml?8:4,dt);P.vx=mix(P.vx,mx*CFG.run,k);P.vz=mix(P.vz,mz*CFG.run,k)}
+  }else if(G.st==='end'&&G.win){const s=G.end<2.600?1:0,tx=Math.sign(P.x||1)*9,d=Math.hypot(tx-P.x,7-P.z);P.vx=mix(P.vx,d>1?(tx-P.x)/d*6*s:0,ease(4,dt));P.vz=mix(P.vz,d>1?(7-P.z)/d*6*s:0,ease(4,dt))}
+  else{P.vx*=1-ease(3,dt);P.vz*=1-ease(3,dt)}
+  P.x=clamp(P.x+P.vx*dt,-33,33);P.z=clamp(P.z+P.vz*dt,.5,50);
+  const sp=Math.hypot(P.vx,P.vz);if(sp>.6&&P.kick<=0)P.dir+=Math.atan2(Math.sin(Math.atan2(P.vx,P.vz)-P.dir),Math.cos(Math.atan2(P.vx,P.vz)-P.dir))*ease(12,dt);
+  if(G.st==='end'&&G.win&&sp<=.6)P.dir=mix(P.dir%6.283,Math.abs(P.dir%6.283)>Math.PI?Math.sign(P.dir)*6.283:0,ease(6,dt));
+  // bollen vid foten
+  if(isPlay()){const f=.72+Math.max(0,Math.sin(P.h.ph*2))*.22*Math.min(1,sp/5),tx=P.x+Math.sin(P.dir)*f,tz=P.z+Math.cos(P.dir)*f,k=ease(P.burst>0?26:16,dt),ox=B.x,oz=B.z;B.x=mix(B.x,tx,k);B.z=mix(B.z,tz,k);B.y=BR;roll(B.x-ox,B.z-oz)}
+  // försvarare
+  for(const d of D)if(d.on){
+    d.t-=dt;d.ready-=dt;const lag=ease(6,dt);d.tx=mix(d.tx,P.x+P.vx*.25,lag);d.tz=mix(d.tz,P.z+P.vz*.25,lag);
+    const dx=P.x-d.x,dz=P.z-d.z,q=Math.hypot(dx,dz)||1;let vx=0,vz=0;
+    if(d.st==='run'&&isPlay()){let gx=d.tx,gz=d.tz;if(d.z<P.z-3){const g=Math.hypot(P.x,P.z)||1;gx=d.tx-P.x/g*1.800;gz=d.tz-P.z/g*1.800}
+      const ex=gx-d.x,ez=gz-d.z,e=Math.hypot(ex,ez)||1,s=d.sp*Math.min(1,e/1.200);vx=ex/e*s;vz=ez/e*s;
+      if(q<2.500&&d.ready<=0&&P.wait<.35&&!D.some(o=>o!==d&&o.on&&(o.st==='wind'||o.st==='lunge'))){d.st='wind';d.t=Math.max(CFG.windup,.46-G.lvl*.03)}}
+    else if(d.st==='wind'){vx=d.vx*.5;vz=d.vz*.5;if(d.t<=0){d.st='lunge';d.t=CFG.lunge;d.lx=dx/q*9;d.lz=dz/q*9}}
+    else if(d.st==='lunge'){vx=d.lx;vz=d.lz;if(isPlay()&&q<.95&&P.burst<=0){d.st='rest';d.t=.8;B.vx=d.lx;B.vz=d.lz;B.vy=1.500;finish(false,'Bollen borta','Backen hann före.')}else if(d.t<=0){d.st=q<2.600?'down':'rest';d.t=d.st==='down'?1.500:.6}}
+    else if(d.t<=0&&d.st!=='run'){d.st='run';d.ready=.7}
+    const k=ease(d.st==='lunge'?30:7,dt);d.vx=mix(d.vx,vx,k);d.vz=mix(d.vz,vz,k);
+    for(const o of D)if(o!==d&&o.on){const a=d.x-o.x,b=d.z-o.z,c=Math.hypot(a,b);if(c<1.200&&c>0){d.x+=a/c*(1.200-c)*.3;d.z+=b/c*(1.200-c)*.3}}
+    d.x+=d.vx*dt;d.z=Math.max(.6,d.z+d.vz*dt)}
+  // målvakten
+  const k=K;k.t-=dt;
+  if(isPlay()&&k.st==='set'){const d=Math.hypot(P.x,P.z),out=clamp((15-d)*.35,0,3.200),g=d||1,tx=P.x/g*(1.100+out),tz=.7+P.z/g*out;const ex=tx-k.x,ez=tz-k.z,e=Math.hypot(ex,ez),s=Math.min(3.400,e*6);if(e>.01){k.x+=ex/e*s*dt;k.z+=ez/e*s*dt}
+    if(Math.hypot(P.x-k.x,P.z-k.z)<1.250){if(P.burst>0){k.st='beat';k.t=1.300;k.dir=Math.sign(k.x-P.x)||1}else finish(false,'Målvakten tog den','Skjut tidigare eller finta runt.')}}
+  else if(k.st==='read'&&k.t<=0){const d=k.hx-k.x;if(Math.abs(k.hx)>GW+.75||k.hy>GH+.7)k.st='watch';else{k.st='dive';k.t=0;k.side=k.dir=Math.sign(d)||1;k.block=nearBody(d);k.th=diveAngle(d,k.hy)}}
+  else if(k.st==='beat'&&k.t<=0)k.st='set';
+  if(k.st==='dive'){k.t+=dt*2;k.x+=k.dir*Math.min(Math.abs(k.hx-k.x),3.400*k.pow*dt)}
+  // skottet
+  if(G.st==='shot'||G.st==='end')fly(dt);
+  if(G.st==='shot'){G.t+=dt;if(G.t>2.200)finish(false,'Utanför','Sikta innanför stolparna.')}
+  if(G.st==='end'){G.end+=real;if(G.show&&G.end>(G.win?1.300:.7)){openPanel({head:G.show.head,txt:G.show.txt,a:G.show.btn,af:start,b:'Meny',bf:mainMenu});G.show=null}}
+  G.net*=1-ease(5,dt);G.cheer=Math.max(0,G.cheer-real*.16);G.shake=Math.max(0,G.shake-real);
+}
+const dive=()=>K.st==='dive'?clamp(Math.abs(K.t-0)/.42/2*1.300,0,1):0;
+const qA=new THREE.Quaternion(),vA=new THREE.Vector3();
+function roll(dx,dz){const l=Math.hypot(dx,dz);if(l<1e-5)return;vA.set(dz/l,0,-dx/l);qA.setFromAxisAngle(vA,l/BR);B.m.quaternion.premultiply(qA)}
+function fly(dt){
+  const oz=B.z,live=G.st==='shot',n=Math.max(1,Math.ceil(dt/.008));dt/=n;
+  for(let i=0;i<n;i++){const pz=B.z;B.vy-=GRAV*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;
+    if(B.y<BR){B.y=BR;if(B.vy<0){B.vy*=-.55;B.vx*=.86;B.vz*=.86}}
+    if(G.win){if(B.z<-1.850){B.z=-1.850;if(B.vz<-3){G.net=1;G.nx=B.x;G.ny=B.y}B.vz*=-.08;B.vx*=.2;B.vy*=.3}B.x=clamp(B.x,-GW+BR,GW-BR);if(B.y>GH-.2){B.y=GH-.2;B.vy=Math.min(0,B.vy)}}
+    if(G.st!=='shot'){continue}
+    for(const d of D)if(d.on&&d.st!=='down'&&B.y<1.750&&Math.hypot(d.x-B.x,d.z-B.z)<.42){B.vx=rnd(-4,4);B.vz=6;B.vy=3;finish(false,'Täckt!','Backen stod i vägen.');break}
+    if(G.st==='shot'&&pz>K.z&&B.z<=K.z){const p=dive(),dx=B.x-K.x,side=Math.sign(dx)===K.dir?1:.35,rx=.5+p*1.150*side*K.pow,ry=1.250+p*.25;if((dx/rx)**2+((B.y-.95)/ry)**2<1){B.vz=rnd(6,10);B.vx=Math.sign(dx||1)*rnd(3,7);B.vy=rnd(1,4);sound('touch');G.shake=.2;finish(false,'Räddning!','Sikta längre ut mot stolpen.');break}}
+    if(G.st==='shot'&&pz>0&&B.z<=0){const ax=Math.abs(B.x);
+      if(ax<GW-BR*.6&&B.y<GH-BR*.6){finish(true,'MÅL!',['Vilken avslutning!','Arenan exploderar!','I sista minuten!'][Math.random()*3|0])}
+      else if(ax<GW+.24&&B.y<GH+.26){B.z=.05;B.vz=Math.abs(B.vz)*.45;if(ax>GW-BR)B.vx=-B.vx*.5+Math.sign(B.x)*3;else B.vy=3;sound('post');G.shake=.35;finish(false,ax>GW-BR?'Stolpen!':'Ribban!','Centimeter ifrån.')}
+      else if(B.y>GH)finish(false,'Över','Sikta lite lägre.');else finish(false,'Utanför','Sikta innanför stolparna.')}
+  }
+  roll(B.vx*dt*n*.6,(B.z-oz)*.6)}
+
+// ---------- Rita ----------
+const eye3=new THREE.Vector3(0,3,38),look=new THREE.Vector3(0,1,20),e3=new THREE.Vector3(),l3=new THREE.Vector3();let fov=60,blend=0,time=0;
+const mm=new THREE.Object3D();
+function ambience(dt){time+=dt;
+  crowdU.time.value=still?0:time;crowdU.near.value=G.near;crowdU.cheer.value=still?0:G.cheer;
+  let any=false;cp.forEach((c,i)=>{if(c.y>0){any=true;c.vy=Math.max(-1.600,c.vy-3*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.r+=dt*5}mm.position.set(c.x||0,c.y,c.z||0);mm.rotation.set(c.r||0,c.r||0,0);mm.updateMatrix();conf.setMatrixAt(i,mm.matrix)});if(any||conf.was!==false)conf.instanceMatrix.needsUpdate=true;conf.was=any}
+function pictures(dt){const slow=G.st==='aim'?CFG.aimSlow:G.slow>0?.3:1,sd=dt*slow;
+  // spelare
+  const h=P.h;h.r.position.set(P.x,0,P.z);h.r.rotation.set(0,P.dir,0);pose(h,Math.hypot(P.vx,P.vz),sd);
+  if(P.burst>0){const s=Math.sin(P.burst/CFG.burstTime*Math.PI);h.r.rotation.z=(Math.cos(P.dir)*P.bx-Math.sin(P.dir)*P.bz)*-s*.42}
+  if(P.kick>0){if(!P.kk)h.strike(true);P.kk=true}else P.kk=false;
+  if(G.st==='end'){if(G.win)[-1,1].forEach((s,i)=>{h.arms[i][0].rotation.set(-2.750+Math.sin(time*9)*.15,0,s*.35);h.arms[i][1].rotation.x=-.1});else if(G.end>.25){[-1,1].forEach((s,i)=>{h.arms[i][0].rotation.set(-2.300,0,-s*.25);h.arms[i][1].rotation.x=-2.100});h.hip.rotation.x=.25}}
+  ring.visible=false;
+  for(const d of D)if(d.on){const g=d.h,q=Math.atan2(P.x-d.x,P.z-d.z),v=Math.hypot(d.vx,d.vz);g.r.position.set(d.x,0,d.z);g.r.rotation.set(0,d.st==='lunge'||d.st==='down'?Math.atan2(d.lx,d.lz):v>2?Math.atan2(d.vx,d.vz):q,0);pose(g,v,sd);
+    if(d.st==='wind'){g.hip.rotation.x=-.25;g.legs[1][0].rotation.x=.8;ring.visible=isPlay();ring.position.set(d.x,.03,d.z)}
+    if(d.st==='lunge'||d.st==='down'){const k=d.st==='down'?clamp(d.t/.35,0,1):clamp((CFG.lunge-d.t)/.12,0,1);slide(g,k);if(d.st==='lunge')ring.visible=isPlay(),ring.position.set(d.x,.03,d.z)}}
+  {const g=K.h,act=K.st==='dive',p=act&&!K.block?dive():0,b=K.st==='beat'?clamp(K.t/.4,0,1)*.9:0;g.r.position.set(K.x,0,K.z);g.r.rotation.set(0,K.st==='dive'||K.st==='beat'?0:Math.atan2(P.x-K.x,P.z-K.z),-K.dir*b*1.400);pose(g,0,sd);g.hip.position.y=.88;g.r.position.y-=.05*(1-p);g.hip.rotation.x=.3*(1-p);
+    [-1,1].forEach((s,i)=>{g.legs[i][0].rotation.set(-.5*(1-p),0,s*.18);g.legs[i][1].rotation.x=.7*(1-p)+(s===K.dir?.9*p:0);g.arms[i][0].rotation.set(mix(-.6,-2.950,p),0,s*mix(.75,.1,p));g.arms[i][1].rotation.x=mix(-.7,-.05,p)});if(act)savePose(g,K,K.x,dive(),Math.max(.5,1.400-K.t*.55),1)}
+  B.m.position.set(B.x,B.y,B.z);
+  if(G.st==='shot'||G.st==='end'){for(let i=trail.length-1;i>0;i--)trail[i].position.lerp(trail[i-1].position,.75);trail[0].position.copy(B.m.position);trail.forEach(t=>t.visible=G.st==='shot'||G.end<.5)}else trail.forEach(t=>t.position.copy(B.m.position));
+  if(G.net>.01)bulge(G.nx,G.ny,G.net*.8*Math.abs(Math.cos(G.end*7)));
+  ambience(dt);
+  // kamera: bakom spelaren, i spelarens ögon när man siktar, bakom bollen i skottet
+  const asp=innerWidth/innerHeight,gd=Math.hypot(P.x,P.z+3)||1,fx=-P.x/gd,fz=-(P.z+3)/gd,base=asp<.8?66:52;let tf=base,rate=7;
+  if(G.st==='menu'){const a=Math.atan2(P.x,P.z)+.3+(still?0:Math.sin(time*.25)*.2);e3.set(P.x+Math.sin(a)*4.600,1.700,P.z+Math.cos(a)*4.600);l3.set(P.x,asp<.8?-.35:.35,P.z);rate=3}
+  else if(G.st==='aim'){e3.set(P.x-fx*.1,1.680,P.z-fz*.1);l3.set(G.ax*.3,1.250,0);const w=2*Math.atan(GW*1.300/Math.max(3,Math.hypot(P.x,P.z)));tf=clamp(2*Math.atan(Math.tan(w/2)/asp)*57.300,20,78);rate=13}
+  else if(G.st==='shot'||G.st==='end'&&G.win&&G.end<1){const v=Math.hypot(B.vx,B.vz)||1;if(G.st==='shot'){e3.set(B.x-B.vx/v*4.200,Math.max(1.100,B.y+.7),Math.max(3.500,B.z-B.vz/v*4.200));l3.set(B.x*.7,1.200,-1)}rate=9}
+  else if(G.st==='end'&&G.win){ // målfirande: framifrån med publiken bakom
+    e3.set(P.x*.9+Math.sin(G.end*.5)*.8,1.500,P.z+4.600);l3.set(P.x,asp<.8?.35:.8,P.z);rate=7;if(G.cut!==1){G.cut=1;eye3.copy(e3);look.copy(l3)}}
+  else if(G.st==='end'){e3.set(P.x-fx*6,2.600,P.z-fz*6);l3.set(P.x+fx*3,1,P.z+fz*3);rate=3}
+  else{e3.set(P.x-fx*5.400-P.vx*.05,2.550,P.z-fz*5.400);l3.set(P.x+fx*5.500,1.050,P.z+fz*5.500);tf+=G.near*3+(P.burst>0?5:0)}
+  eye3.lerp(e3,ease(rate,dt));look.lerp(l3,ease(rate*1.200,dt));fov=mix(fov,tf,ease(8,dt));cam.fov=fov;cam.updateProjectionMatrix();cam.position.copy(eye3);
+  if(G.shake>0&&!still)cam.position.add(vA.set(rnd(-1,1),rnd(-1,1),0).multiplyScalar(G.shake*.12));cam.lookAt(look);
+  h.r.visible=!(G.st==='aim'||G.st==='shot'&&G.t<.12)||Math.hypot(eye3.x-P.x,eye3.z-P.z)>1.500;
+  aimer.visible=G.st==='aim';if(aimer.visible){const s=spread();aimer.position.set(G.ax,G.ay,.05);aimer.children[0].scale.setScalar(Math.max(.1,s));aimer.children[1].scale.setScalar(.8);aimer.lookAt(cam.position)}
+  sun.target.position.set(P.x*.8,0,P.z-3);if(P.z<9)sun.target.position.z=4;sun.position.copy(sun.target.position).add(vA.set(13,24,12));
+  const c=Math.max(0,G.clock),sec=60-Math.ceil(c);$('clock').textContent=sec>=60?'90:00':'89:'+String(sec).padStart(2,'0');$('clock').className=c<4&&isPlay()?'hot':'';$('feint').classList.toggle('wait',P.wait>0);
+  if(G.lvl===0&&G.st==='play'&&Math.hypot(P.x,P.z)<23)say(touch?'Håll Skjut och dra för att sikta':'Håll musknappen, sikta och släpp');
+  FX.focus=G.st==='aim'?Math.hypot(P.x,P.z):G.st==='end'&&G.win&&G.end>=1?eye3.distanceTo(e3.set(P.x,1,P.z)):0;FX.draw(dt)}
+// sänk skärpan stegvis, och sist skuggorna, om telefonen inte hinner med
+// om det inte hjälper (t.ex. strömsparläge som låser bildtakten) återställs allt
+const fx0=FX.q;let sharp=1,lag=.016,calm=0,before=0,tries=0;function adapt(dt){if(tries<0||dt<=0||dt>.2)return;lag=mix(lag,dt,.05);calm+=dt;if(calm<2.500)return;calm=0;
+  if(tries>=4&&lag>before*.92){tries=-1;sharp=1;FX.q=Math.min(fx0,1);sun.castShadow=true;size();return}if(lag<.0215)return;if(!tries)before=lag;tries++;if(FX.q){FX.q--;size()}else if(sharp>.5){sharp*=.8;size()}else if(sun.castShadow)sun.castShadow=false;else tries=-1}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2)*sharp);R.setSize(w,h,false);cam.aspect=w/h;FX.size()}
+addEventListener('resize',size);size();
+let last=0;function loop(t){adapt((t-last)/1000);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(MODE==='match'){Match.step(dt);Match.draw(dt)}else if(MODE==='pack')Pack.frame(dt);else{step(dt);pictures(dt)}crowdSound();requestAnimationFrame(loop)}
+
+// ---------- Styrning ----------
+let touch=matchMedia('(pointer:coarse)').matches,aimPtr=null,stickPtr=null,sx=0,sy=0,px=0,py=0;
+function touchUi(){document.body.classList.toggle('touch',touch);const m=MODE==='match';if(m)Match.buttons();else{$('shoot').hidden=$('feint').hidden=!isPlay();$('pass').hidden=true;$('feint').textContent='Finta'}
+  $('keys').innerHTML=(touch?[['Vänster tumme','Dra för att springa'],['Passa','Tryck kort. Håll in för att lyfta bollen'],['Dribbla','Ny fint framåt, åt sidan och bakåt'],['Skjut','Håll, dra för att sikta, släpp']]:[['W A S D','Spring'],['E','Passa. Håll in för att lyfta bollen'],['Mellanslag','Dribbla eller tackla'],['Håll mus','Sikta, släpp för att skjuta']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+// rörelse räknas i förhållande till kameran, som tittar mot målet
+function move(x,y){const d=Math.hypot(P.x,P.z+3)||1,fx=-P.x/d,fz=-(P.z+3)/d;inp.x=fx*-y+-fz*x;inp.z=fz*-y+fx*x}
+let raw=[0,0];function stick(e){const s=$('stick');if(!e){stickPtr=null;s.hidden=true;raw=[0,0];return}let x=e.clientX-sx,y=e.clientY-sy;const l=Math.hypot(x,y),m=Math.min(1,l/50);if(l>50){x*=50/l;y*=50/l}s.hidden=false;s.style.left=sx+'px';s.style.top=sy+'px';s.firstElementChild.style.transform=`translate(${x}px,${y}px)`;raw=l<6?[0,0]:[x/50,y/50]}
+function wish(){const k=inp.keys,x=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0),y=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);return x||y?[x,y]:raw}
+function steer(){if(isPlay())move(...wish())}
+const _step=step;step=dt=>{if(!G.bot)steer();_step(dt)};
+function aimDown(e){if(aimPtr!==null||!(MODE==='match'?Match.aim():aim()))return;aimPtr=e.pointerId;px=e.clientX;py=e.clientY}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;touchUi()}if(MODE==='min'&&G.st==='end'&&!$('panel').hidden&&G.end>1.500)return start();if(MODE==='match'&&Match.skip())return;if(MODE==='match'?!Match.live():!isPlay())return;if(MODE==='match'&&e.button===2)return Match.passDown();
+  if(e.pointerType==='touch'&&e.clientX<innerWidth*.55){if(stickPtr===null){stickPtr=e.pointerId;sx=e.clientX;sy=e.clientY;stick(e)}}else if(e.button===0)aimDown(e);else return;try{cv.setPointerCapture(e.pointerId)}catch{}});
+$('shoot').addEventListener('pointerdown',e=>{e.preventDefault();aimDown(e);try{$('shoot').setPointerCapture(e.pointerId)}catch{}});
+$('feint').addEventListener('pointerdown',e=>{e.preventDefault();MODE==='match'?Match.trick():feint()});
+$('pass').addEventListener('pointerdown',e=>{e.preventDefault();try{$('pass').setPointerCapture(e.pointerId)}catch{}Match.passDown()});for(const t of['pointerup','pointercancel'])$('pass').addEventListener(t,()=>Match.passUp());
+addEventListener('pointermove',e=>{if(e.pointerId===stickPtr)stick(e);else if(e.pointerId===aimPtr){const k=touch?.042:.022,A=MODE==='match'?Match.sight:G;A.ax=clamp(A.ax+(e.clientX-px)*k,-5.500,5.500);A.ay=clamp(A.ay-(e.clientY-py)*k,.2,4);px=e.clientX;py=e.clientY}});
+addEventListener('pointerup',e=>{if(e.pointerId===stickPtr)stick(null);else if(e.pointerId===aimPtr){aimPtr=null;release()}else if(e.button===2&&MODE==='match')Match.passUp()});
+addEventListener('pointercancel',e=>{if(e.pointerId===stickPtr)stick(null);else if(e.pointerId===aimPtr){aimPtr=null;release()}});
+function release(){MODE==='match'?Match.shoot():shoot()}
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow')){if(MODE==='match'?Match.live():isPlay())e.preventDefault()}inp.keys[k]=true;if(e.repeat)return;if(MODE==='match'){if((k===' '||k==='enter'||k==='escape')&&Match.skip())return e.preventDefault();if(k===' ')Match.trick();if(k==='e')Match.passDown();if(k==='p'||k==='escape')Match.pause()}else if(k===' ')feint()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();inp.keys[k]=false;if(k==='e'&&MODE==='match')Match.passUp()});addEventListener('blur',()=>{inp.keys={}});
+$('pause').onclick=()=>Match.pause();
+const lvUi=()=>[0,1,2].forEach(i=>$('lv'+i).setAttribute('aria-pressed',(store.lv??0)===i));[0,1,2].forEach(i=>$('lv'+i).onclick=()=>{store.lv=i;save();lvUi()});lvUi();
+const muteUi=()=>$('mute').setAttribute('aria-pressed',!!store.mute);$('mute').onclick=()=>{store.mute=!store.mute;save();muteUi()};
+
+// ---------- Ljud ----------
+let ac,noise,bed;
+function audio(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext);noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter();bed=ac.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=620;f.Q.value=.6;bed.gain.value=0;s.connect(f).connect(bed).connect(ac.destination);s.start()}
+function crowdSound(){if(bed)bed.gain.setTargetAtTime(store.mute||document.hidden?0:G.st==='aim'||Match.aiming()?.012:.03+G.near*.06+G.cheer*.3,ac.currentTime,.12)}
+function sound(k){if(store.mute)return;try{audio();ac.resume();const t=ac.currentTime;
+  const tone=(f,to,at,d,v,ty='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(ac.destination);o.start(t+at);o.stop(t+at+d)};
+  if(k==='kick'){tone(190,45,0,.2,.6);tone(900,200,0,.05,.15,'square')}
+  if(k==='touch')tone(240,90,0,.1,.25);if(k==='post')tone(1250,1180,0,.7,.3,'triangle');
+  if(k==='whistle')for(const a of[0,.22])tone(2300,2350,a,.16,.09,'square');
+  if(k==='tick')tone(1500,900,0,.03,.05,'square');if(k==='coin'){tone(1320,1320,0,.09,.12,'square');tone(1760,1760,.08,.22,.1,'square')}if(k==='stop'){tone(210,70,0,.18,.5);tone(880,880,0,.12,.08,'triangle')}
+  if(k==='burst'){tone(120,30,0,.6,.7);tone(300,2400,0,.35,.12,'sawtooth');tone(2400,500,.1,.5,.06,'triangle')}
+  if(/^win\d/.test(k)){const n=+k[3];[392,494,587,784,988,1175,1568].slice(0,3+n).forEach((f,i)=>{tone(f,f,i*.085,.35+n*.12,.09,'triangle');if(n>2)tone(f/2,f/2,i*.085,.5,.05,'sawtooth')})}
+  if(k==='heart')for(let i=0;i<4;i++){tone(70,40,i*.5,.14,.5);tone(62,38,i*.5+.17,.14,.35)}
+  if(k==='goal')[392,523,659,784].forEach((f,i)=>tone(f,f,.1+i*.1,.5,.1,'triangle'));if(k==='groan')tone(260,120,0,.6,.1,'triangle')}catch{}}
+
+</script>
+<script src="team.js"></script>
+<script src="match.js"></script>
+<script src="pack.js"></script>
+<script src="league.js"></script>
+<script>
+// ---------- Start ----------
+const hot=window.claude?.hot;hot?.snapshot(()=>({}));
+const boot=async()=>{await Promise.race([REAL.ready,new Promise(r=>setTimeout(r,6000))]);muteUi();hud();mainMenu();Team.sync();requestAnimationFrame(loop)};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+</script>
+<script src="app.js"></script>
+</body>
+</html>

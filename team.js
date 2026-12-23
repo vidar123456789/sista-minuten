@@ -1,0 +1,116 @@
+// Mitt lag: namn, tröjfärg, poäng och uppgraderingar. Laddas efter grundspelet och före match.js.
+const Team=(()=>{
+// ---------- Inställningar att skruva på ----------
+const WIN=[100,200,350],DRAW=[30,60,100]; // poäng på Lätt, Medel, Svår
+const cost=l=>l*20;                       // pris för att gå från nivå l till l+1
+const MAX=10;
+const KITS=[['#ffd21f','#22123a','Gul'],['#e0263c','#ffffff','Röd'],['#1f6fe0','#ffffff','Blå'],['#ffffff','#22123a','Vit'],['#ff7a1a','#22123a','Orange'],['#20242c','#ffffff','Svart']];
+const FIELD=[['pace','Fart'],['shot','Skott'],['pass','Passning'],['def','Försvar']],KEEP=[['react','Reflexer'],['reach','Räckvidd'],['pass','Utkast']];
+// plats: position, sida (-1..1), djup på taktiktavlan (0..1), startnivåer
+const SPOTS=[['Målvakt',0,.1,[3,3,2]],['Vänsterback',-.74,.32,[3,1,2,4]],['Mittback',-.26,.27,[3,1,2,4]],['Mittback',.26,.27,[3,1,2,4]],['Högerback',.74,.32,[3,1,2,4]],['Mittfältare',-.52,.57,[3,2,4,3]],['Mittfältare',0,.52,[3,2,4,3]],['Mittfältare',.52,.57,[3,2,4,3]],['Vänsterytter',-.68,.84,[4,3,3,1]],['Anfallare',0,.89,[4,4,2,1]],['Högerytter',.68,.84,[4,3,3,1]]];
+const NAMES=['Sund','Ek','Berg','Lind','Nyman','Holm','Falk','Strand','Vik','Ståhl','Dahl'];
+const attrs=i=>i?FIELD:KEEP;
+// Kort från paket. Betyget är 50 + snittnivån * 5.
+const RAR=[{n:'Brons',c:'#c98650',lv:[2.200,3.600],sell:15},{n:'Silver',c:'#c3cedd',lv:[3.900,5.250],sell:40},{n:'Guld',c:'#ffc42e',lv:[5.500,6.750],sell:120},{n:'Elit',c:'#b65cff',lv:[7,8.250],sell:400},{n:'Ikon',c:'#ff4f7b',lv:[8.500,9.500],sell:1500}];
+// odds per spelare. Sista spelaren i paketet är alltid minst nivå min.
+const PACKS=[{n:'Klubbpaket',price:150,odds:[.62,.28,.085,.013,.002],min:0},{n:'Guldpaket',price:500,odds:[0,.6,.33,.06,.01],min:2},{n:'Stjärnpaket',price:1200,odds:[0,.2,.6,.17,.03],min:3}],SIZE=3,CAP=40;
+const GROUP=['Målvakt','Back','Mittfältare','Anfallare'],groupOf=i=>i===0?0:i<5?1:i<8?2:3;
+const BIAS=[[.3,.3,-.6],[0,-2,-.5,2.500],[0,-.5,1.500,-1],[1,1.500,-.5,-2]];
+const FOUND='Alvén,Brink,Cortez,Dalgård,Engman,Faro,Granat,Hedlund,Isberg,Jonke,Kovac,Lagos,Marin,Norén,Okafor,Palm,Quist,Rask,Sorel,Tamm,Ulvson,Varga,Wester,Ylander,Zetter,Åkerö,Öberg,Batista,Diarra,Ferro,Gallo,Hansson,Ibarra,Jarl,Keita,Lemos,Mensah,Nilsen,Orban,Petrov,Riviera,Stark,Traoré,Unger,Vidal,Wallin,Moreno,Nyberg,Ross,Sjölin,Tello,Urban,Vesik,Winge,Adeyi,Borg,Conti,Duval,Eklöf,Fontana,Grip,Hjort,Järv,Klint,Lövgren,Mbaye,Nadir,Osei,Pinto,Reuter,Salo,Tour,Viken'.split(',');
+const chances=k=>{const p=PACKS[k],top=p.odds.reduce((a,b,i)=>i<p.min?a:a+b,0);return p.odds.map((q,i)=>1-(1-q)**(SIZE-1)*(1-(i<p.min?0:q/top)))}; // chans till minst en i paketet
+function roll(k,last){const p=PACKS[k],o=p.odds.map((q,i)=>last&&i<p.min?0:q);let x=Math.random()*o.reduce((a,b)=>a+b),r=0;while(r<4&&(x-=o[r])>=0)r++;while(!o[r])r--;return r}
+function make(r){const g=[0,1,1,1,2,2,2,3,3,3][Math.random()*10|0],B=BIAS[g],n=B.length,sum=Math.round(rnd(...RAR[r].lv)*n),lv=B.map(b=>clamp(Math.round(sum/n+b+rnd(-.7,.7)),1,MAX));
+  for(let d;d=sum-lv.reduce((a,b)=>a+b);){const j=Math.random()*n|0;lv[j]=clamp(lv[j]+Math.sign(d),1,MAX)}
+  return{id:100+Math.floor(Math.random()*1e9),r,g,lv,n:FOUND[Math.random()*FOUND.length|0]}}
+const pack1=c=>[c.id,c.r,c.g,c.lv.join('.'),c.n].join('|');
+function unpack(s){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.').map(Number);if(a.length<5||!BIAS[g]||lv.length!==BIAS[g].length||!lv.every(v=>v>=1&&v<=MAX)||!(+a[0]>=0))return null;return{id:Math.round(+a[0]),r:int(a[1],0,4,0),g,lv:lv.map(Math.round),n:text(a.slice(4).join('|'),12,'Okänd')}}
+
+// ---------- Sparat lag ----------
+const int=(v,a,b,d)=>Number.isFinite(+v)?clamp(Math.round(+v),a,b):d,text=(v,n,d)=>(typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'')||d;
+function league(g){g=g&&typeof g==='object'?g:{};const t=Array.isArray(g.t)&&g.t.length===8&&g.t.every(r=>/^\d+(\.\d+){4}$/.test(r))?[...g.t]:null;return{dv:int(g.dv,0,4,0),sn:int(g.sn,1,1e6,1),rd:t?int(g.rd,0,7,0):0,t:t||Array(8).fill('0.0.0.0.0'),hi:int(g.hi,0,4,0),ti:int(g.ti,0,1e6,0)}}
+function norm(s){s=s&&typeof s==='object'?s:{};
+  return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),kit:int(s.kit,0,KITS.length-1,0),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
+    names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>p[3].map((b,j)=>int(s.lv?.['p'+i]?.[j],1,MAX,b))),
+    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),cards:(Array.isArray(s.cards)?s.cards:[]).map(unpack).filter(Boolean).slice(0,CAP+11)}}
+// databasen tar inte listor i listor, så nivåerna sparas som p0..p10
+const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],cards:T.cards.map(pack1),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
+let T=norm(store.team),doc=null,busy=false,dirty=false,timer=0;
+function keep(){store.team=plain();save()}
+function changed(){T.rev++;keep();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)}
+async function push(){if(!doc||busy||!dirty)return;busy=true;dirty=false;try{await doc.set(plain())}catch{dirty=true}busy=false;if(dirty){clearTimeout(timer);timer=setTimeout(push,5000)}}
+// laget följer kontot mellan mobil och dator. Utan inloggning finns det bara i den här webbläsaren.
+async function sync(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const ref=db.doc('data/users/'+id+'/team');
+  ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const d=s.exists?norm(s.data()):null;if(d&&d.rev>T.rev){T=d;dirty=false;keep();apply();if(!$('team').hidden)render()}if(!doc){doc=ref;if(T.rev>(d?d.rev:0)){dirty=true;push()}}},()=>{})}catch{}}
+
+// ---------- Poäng ----------
+let last=''; // senaste matchens utfall, så att straffar kan räkna upp ett oavgjort
+let won='';function treat(){if(T.w%2)return;const k=T.w%10?0:1;T.pk[k]++;won=` Du fick ett ${PACKS[k].n}!`} // varannan seger ger ett paket, var tionde ett guldpaket
+const gift=()=>{const s=won;won='';return s};
+function award(res,lv=store.lv??0,sum={w:WIN[lv],d:DRAW[lv]}){const n=sum[res]||0;T[res]++;T.pts+=n;if(res==='w')treat();last=res;changed();return n}
+function pens(won,lv=store.lv??0){if(last!=='d')return 0;last='';T.d--;T[won?'w':'l']++;if(won)treat();const n=won?WIN[lv]-DRAW[lv]:0;T.pts+=n;changed();return n}
+
+// ---------- Paket och byten ----------
+const canBuy=k=>T.cards.length+SIZE>CAP?'full':T.pk[k]>0||T.pts>=PACKS[k].price?'':'poor';
+function buy(k){ // korten sparas direkt, så att inget försvinner om man stänger mitt i
+  if(canBuy(k))return null;if(T.pk[k]>0)T.pk[k]--;else T.pts-=PACKS[k].price;T.op++;
+  const got=[];for(let i=0;i<SIZE;i++){let c;do c=make(roll(k,i===SIZE-1));while(got.some(o=>o.n===c.n)||T.names.includes(c.n));got.push(c)}
+  T.cards.push(...got);changed();return got.sort((a,b)=>a.r-b.r||rateOf(a.lv)-rateOf(b.lv))}
+const rateOf=lv=>Math.round(50+lv.reduce((a,b)=>a+b,0)/lv.length*5);
+const weakest=g=>SPOTS.map((_,i)=>i).filter(i=>groupOf(i)===g).sort((a,b)=>rating(a)-rating(b))[0];
+const find=id=>T.cards.findIndex(c=>c.id===id);
+function swap(i,id){const k=find(id);if(k<0||T.cards[k].g!==groupOf(i))return false;const c=T.cards[k];T.cards[k]={id:T.seed[i],r:T.rar[i],g:c.g,lv:T.lv[i],n:T.names[i]};T.seed[i]=c.id;T.rar[i]=c.r;T.lv[i]=c.lv;T.names[i]=c.n;changed();return true}
+function sell(id){const k=find(id);if(k<0)return 0;const n=RAR[T.cards[k].r].sell;T.cards.splice(k,1);T.pts+=n;changed();return n}
+// två tryck för att sälja, så att ingen stjärna försvinner av misstag
+function sellBtn(c,done){const b=el('button','sell'),txt=`Sälj ${RAR[c.r].sell} p`;let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);if(sell(c.id)){sound('coin');done()}};return b}
+
+// ---------- Utseende i spelet ----------
+const short=()=>(T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'LAG').toUpperCase();
+let worn='0Ståhl/9';
+function apply(){$('homeName').textContent=short();$('homeName').style.borderLeftColor=KITS[T.kit][0];
+  adDraw(ads.image.getContext('2d'),2048,64,T.name);ads.needsUpdate=true;
+  const sig=T.kit+T.names[9]+'/'+T.seed[9];if(worn!==sig){if(worn[0]!==sig[0])fanPaint(KITS[T.kit][0]);worn=sig;const old=P.h.r;P.h=human({shirt:KITS[T.kit][0],shorts:'#22123a',sock:KITS[T.kit][0],ink:KITS[T.kit][1],n:'10',name:T.names[9],hd:true,...lookOf(T.seed[9])});P.h.r.visible=old.visible;strip(old)}
+  const b=$('go3');b.textContent=`Mitt lag, ${T.pts} p`;$('lvlTip').textContent='Nivå i vänskapsmatch';const n=T.pk.reduce((a,b)=>a+b);$('go4').textContent=n?`Paket (${n})`:'Paket';$('tpack').textContent=n?`Paket (${n})`:'Paket'}
+function strip(r){scene.remove(r);const i=bodies.indexOf(r);if(i>=0)bodies.splice(i,1);r.traverse(o=>{if(o.isMesh){if(!o.geometry.userData.keep)o.geometry.dispose();o.skeleton?.dispose();for(const m of[].concat(o.material)){if(m.map&&!m.map.keep)m.map.dispose();m.dispose()}}});if(r.userData.h)r.userData.h.gone=true}
+
+// ---------- Lagskärmen ----------
+let sel=9,back=null;
+const rating=i=>rateOf(T.lv[i]);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const DEEP=[.1,.35,.32,.32,.35,.61,.58,.61,.86,.885,.86]; // kortens höjd på tavlan
+// Porträtten ritas ett i taget och sparas, så att skärmen aldrig hackar.
+const pics=new Map();let drawing=false;
+function face(im,c){const k=[c.id,c.g===0,c.no||'',T.kit].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
+async function nextFace(){try{await document.fonts?.load('800 29px "Saira Condensed"');await PIC.ready}catch{}
+  const im=$('team').hidden?null:$('team').querySelector('img[data-k]:not([src])');if(!im){drawing=false;return}const k=im.dataset.k;if(pics.size>150)pics.delete(pics.keys().next().value);pics.set(k,Pack.portrait(im.who));
+  $('team').querySelectorAll('img[data-k]').forEach(o=>{if(o.dataset.k===k)o.src=pics.get(k)});setTimeout(nextFace,50)}
+const mine=i=>({id:T.seed[i],r:T.rar[i],g:groupOf(i),lv:T.lv[i],n:T.names[i],no:i+1});
+const spots=SPOTS.map((s,i)=>{const b=el('button','spot');b.type='button';b.style.left=50+s[1]*50*.86+'%';b.style.top=(1-DEEP[i])*100+'%';b.append(el('b'),el('img'),el('span'));b.onclick=()=>{sel=i;render()};$('pitch').append(b);return b});
+const kits=KITS.map((k,i)=>{const b=el('button','kit');b.type='button';b.style.background=k[0];b.setAttribute('aria-label',k[2]+' tröja');b.onclick=()=>{T.kit=i;changed();apply();render()};$('kits').append(b);return b});
+function render(){
+  const kit=KITS[T.kit];$('team').style.setProperty('--kit',kit[0]);$('team').style.setProperty('--kitInk',kit[1]);
+  if(document.activeElement!==$('tname'))$('tname').value=T.name;$('tpts').textContent=T.pts;
+  $('trec').textContent=`${T.w} segrar, ${T.d} oavgjorda, ${T.l} förluster`;
+  spots.forEach((b,i)=>{b.firstChild.textContent=rating(i);b.lastChild.textContent=T.names[i];b.style.setProperty('--r',RAR[T.rar[i]].c);face(b.children[1],mine(i));b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-label',`${T.names[i]}, ${SPOTS[i][0]}, betyg ${rating(i)}`)});
+  kits.forEach((b,i)=>b.setAttribute('aria-pressed',i===T.kit));
+  if(document.activeElement!==$('pname'))$('pname').value=T.names[sel];$('ppos').textContent=`${SPOTS[sel][0]}, nummer ${sel+1}`;$('prate').textContent=rating(sel);$('pbig').style.setProperty('--r',RAR[T.rar[sel]].c);$('pbig').classList.toggle('shine',T.rar[sel]>1);$('pbn').textContent=T.names[sel];$('pbr').textContent=RAR[T.rar[sel]].n;face($('pface'),mine(sel));
+  attrs(sel).forEach(([,label],j)=>{const r=rows[j],l=T.lv[sel][j],full=l>=MAX,c=cost(l);r.row.hidden=false;r.name.textContent=label;r.bar.setAttribute('aria-label',`${label} ${l} av ${MAX}`);[...r.bar.children].forEach((p,n)=>p.className=n<l?'on':'');
+    r.b.textContent=full?'Max':`+1 för ${c} p`;r.b.disabled=full||T.pts<c;r.b.setAttribute('aria-label',full?`${label} är på max`:`Höj ${label} för ${c} poäng`)});
+  for(let j=attrs(sel).length;j<rows.length;j++)rows[j].row.hidden=true;
+  bench();const cheap=Math.min(...T.lv[sel].filter(l=>l<MAX).map(cost));$('ptip').textContent=T.pts>=cheap||cheap===Infinity?'':`Vinn matcher för att få poäng: ${WIN[0]} på Lätt, ${WIN[1]} på Medel, ${WIN[2]} på Svår.`}
+const LAB=[['Reflex','Räckv','Utkast'],['Fart','Skott','Pass','Försv']],facts=c=>c.lv.map((v,j)=>`${LAB[c.g?1:0][j]} ${v}`);
+function bench(){const g=groupOf(sel),L=T.cards.filter(c=>c.g===g).sort((a,b)=>rateOf(b.lv)-rateOf(a.lv)),box=$('bench');box.textContent='';
+  box.append(el('h3','',L.length?`${L.length} på bänken`:'Ingen på bänken för den här platsen'));
+  const list=el('div','list');box.append(list);
+  for(const c of L){const o=el('div','pc'),d=el('div','card'+(c.r>1?' shine':'')),im=el('img'),p=el('p'),two=el('div','two'),s=el('button','in','Byt in');d.style.setProperty('--r',RAR[c.r].c);face(im,c);facts(c).forEach(x=>p.append(el('span','',x)));d.append(el('b','',rateOf(c.lv)),im,el('strong','',c.n),el('em','',RAR[c.r].n),p);
+    s.type='button';s.setAttribute('aria-label',`Byt in ${c.n} mot ${T.names[sel]}`);s.onclick=()=>{if(swap(sel,c.id)){sound('touch');render();apply()}};two.append(s,sellBtn(c,()=>{render();apply()}));o.append(d,two);list.append(o)}}
+const rows=[0,1,2,3].map(j=>{const row=el('div','attr'),name=el('span'),bar=el('div','bar'),b=el('button','up');bar.setAttribute('role','img');for(let i=0;i<MAX;i++)bar.append(el('i'));b.type='button';row.append(name,bar,b);$('attrs').append(row);
+  b.onclick=()=>{const l=T.lv[sel][j],c=cost(l);if(l>=MAX||T.pts<c)return;T.pts-=c;T.lv[sel][j]++;changed();sound('touch');render();apply()};return{row,name,bar,b}});
+function open(done){back=done;render();$('panel').hidden=true;$('team').hidden=false;$('team').scrollTop=0}
+function close(){document.activeElement?.blur?.();$('team').hidden=true;apply();$('panel').hidden=false;const b=back;back=null;b?.()}
+$('tback').onclick=close;$('tpack').onclick=()=>{const b=back;back=null;document.activeElement?.blur?.();$('team').hidden=true;Pack.open(()=>open(b))};
+$('tname').oninput=()=>{T.name=text($('tname').value,16,'Norrvik');changed()};$('tname').onblur=()=>{render();apply()};
+$('pname').oninput=()=>{T.names[sel]=text($('pname').value,12,NAMES[sel]);changed();render()};$('pname').onblur=render;
+for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
+return{save:changed,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>KITS[T.kit],kitId:()=>T.kit,skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+})();
