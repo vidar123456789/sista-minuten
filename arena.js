@@ -28,7 +28,7 @@ R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=LOOK.exposure;
   const p=new THREE.PMREMGenerator(R);scene.environment=p.fromScene(s,.03).texture;p.dispose()}
 const lit=(o={})=>new THREE.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:LOOK.env,...o});
 scene.add(new THREE.HemisphereLight('#cfd8ff','#4c6a3c',LOOK.fill));
-const sun=new THREE.DirectionalLight('#fff3df',LOOK.key);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight('#fff3df',LOOK.key);sun.castShadow=true;sun.shadow.mapSize.setScalar(MOB?1024:2048);
 Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=2.5;scene.add(sun,sun.target);
 
 // ---------- Gräs ----------

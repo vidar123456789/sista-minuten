@@ -7,7 +7,7 @@ const REAL=(()=>{
   g.setAttribute('position',A(pos,3));g.setAttribute('normal',A(new Int8Array(raw(MAN.nor)),3,true));g.setAttribute('uv',A(new Int16Array(raw(MAN.uv)),2,true));
   g.setAttribute('skinIndex',A(new Uint8Array(raw(MAN.si)),4));g.setAttribute('skinWeight',A(new Uint8Array(raw(MAN.sw)),4,true));
   {const[a,b]=MAN.idx.map(x=>new Uint16Array(raw(x))),i=new Uint16Array(a.length+b.length);i.set(a);i.set(b,a.length);g.setIndex(A(i,1));g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1)}
-  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.95,0),1.45);g.userData.keep=true;
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.95,0),1.9);g.userData.keep=true;
   // ---------- Rörelser ----------
   const clips={};for(const c of MAN.clips)clips[c.name]={...c,q:new Float32Array(new Int16Array(raw(c.q))).map(v=>v/32767),p:new Float32Array(new Int16Array(raw(c.p))).map(v=>v/1e4)};
   const Q=new Float32Array(N*4),PP=new Float32Array(3);let W=0;
@@ -113,7 +113,7 @@ const REAL=(()=>{
   function make(o){
     const seed=o.seed??made++,L=lookOf(seed);o={name:'',shorts:'#22123a',sock:o.shirt,ink:'#fff',n:'',...o,...L};
     const r=new THREE.Group(),B=rig();r.add(B[0]);r.updateMatrixWorld(true);r.rotation.order='YXZ';let K=o.hd?1024:512;
-    const mat=(k,s)=>lit({roughness:k,normalScale:new THREE.Vector2(s,s),skinning:true}),ms=[mat(.78,2),mat(.82,1.1)],m=new THREE.SkinnedMesh(shape(o.form,LOOK[o.look].p),ms);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;r.add(m);m.bind(new THREE.Skeleton(B),new THREE.Matrix4());
+    const mat=(k,s)=>lit({roughness:k,normalScale:new THREE.Vector2(s,s),skinning:true}),ms=[mat(.78,2),mat(.82,1.1)],m=new THREE.SkinnedMesh(shape(o.form,LOOK[o.look].p),ms);m.castShadow=m.receiveShadow=true;r.add(m);m.bind(new THREE.Skeleton(B),new THREE.Matrix4());
     const J=(x,y,z,p)=>{const a=new THREE.Object3D();a.position.set(x,y,z);p.add(a);return a},hip=J(0,HIP,0,r),hd=J(0,NECK-HIP,0,hip),legs=[-1,1].map(s=>{const u=J(s*LEG[0],LEG[1],0,r);return[u,J(0,-SHIN,0,u)]}),arms=[-1,1].map(s=>{const u=J(s*SHO[0],SHO[1]-HIP,0,hip);return[u,J(0,-ARM,0,u)]});
     const h={r,hip,head:hd,legs,arms,B,ph:Math.random()*6,J:[hip,hd,...legs.flat(),...arms.flat()],was:new Float32Array(31),w:new Float32Array(11),v:0,sp:0,dt:0,cy:Math.random(),idle:Math.random()*8,off:seed%7,one:0,t:0,joy:0,mask:0,last:0,s1:new THREE.Vector3(),s2:new THREE.Vector3(),tone:o.tone};
     const paint=()=>{if(!ok)return;ms[0].map?.dispose();ms[0].map=kit(o,K);ms[0].normalMap=flat('bodyN');ms[1].map=head(o.look,K);ms[1].normalMap=flat('headN'+(LOOK[o.look].p||''));ms.forEach(q=>q.needsUpdate=true)};
