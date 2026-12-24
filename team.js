@@ -13,7 +13,7 @@ const SPOTS=[['Målvakt',0,.1,[3,3,2]],['Vänsterback',-.74,.32,[3,1,2,4,3]],['M
 const NAMES=['Sund','Ek','Berg','Lind','Nyman','Holm','Falk','Strand','Vik','Ståhl','Dahl'];
 const attrs=i=>i?FIELD:KEEP;
 // Kort från paket. Betyget är 50 + snittnivån * 5.
-const RAR=[{n:'Brons',c:'#c98650',lv:[2.200,3.600],sell:15},{n:'Silver',c:'#c3cedd',lv:[3.900,5.250],sell:40},{n:'Guld',c:'#ffc42e',lv:[5.500,6.750],sell:120},{n:'Elit',c:'#b65cff',lv:[7,8.250],sell:400},{n:'Ikon',c:'#ff4f7b',lv:[8.500,9.500],sell:1500}];
+const RAR=[{n:'Brons',c:'#c98650',lv:[2.200,3.600],v:30},{n:'Silver',c:'#c3cedd',lv:[3.900,5.250],v:80},{n:'Guld',c:'#ffc42e',lv:[5.500,6.750],v:240},{n:'Elit',c:'#b65cff',lv:[7,8.250],v:800},{n:'Ikon',c:'#ff4f7b',lv:[8.500,9.500],v:3000}];
 // odds per spelare. Sista spelaren i paketet är alltid minst nivå min.
 const PACKS=[{n:'Klubbpaket',price:150,odds:[.62,.28,.085,.013,.002],min:0},{n:'Guldpaket',price:500,odds:[0,.6,.33,.06,.01],min:2},{n:'Stjärnpaket',price:1200,odds:[0,.2,.6,.17,.03],min:3}],SIZE=3,CAP=40;
 const GROUP=['Målvakt','Back','Mittfältare','Anfallare'],groupOf=i=>GOF[at(i)];
@@ -37,14 +37,14 @@ const BIAS=[[.3,.3,-.6],[0,-2,-.5,2.500,0],[0,-.5,1.500,-1,.3],[1,1.500,-.5,-2,1
 const FOUND='Alvén,Brink,Cortez,Dalgård,Engman,Faro,Granat,Hedlund,Isberg,Jonke,Kovac,Lagos,Marin,Norén,Okafor,Palm,Quist,Rask,Sorel,Tamm,Ulvson,Varga,Wester,Ylander,Zetter,Åkerö,Öberg,Batista,Diarra,Ferro,Gallo,Hansson,Ibarra,Jarl,Keita,Lemos,Mensah,Nilsen,Orban,Petrov,Riviera,Stark,Traoré,Unger,Vidal,Wallin,Moreno,Nyberg,Ross,Sjölin,Tello,Urban,Vesik,Winge,Adeyi,Borg,Conti,Duval,Eklöf,Fontana,Grip,Hjort,Järv,Klint,Lövgren,Mbaye,Nadir,Osei,Pinto,Reuter,Salo,Tour,Viken'.split(',');
 const chances=k=>{const p=PACKS[k],top=p.odds.reduce((a,b,i)=>i<p.min?a:a+b,0);return p.odds.map((q,i)=>1-(1-q)**(SIZE-1)*(1-(i<p.min?0:q/top)))}; // chans till minst en i paketet
 function roll(k,last){const p=PACKS[k],o=p.odds.map((q,i)=>last&&i<p.min?0:q);let x=Math.random()*o.reduce((a,b)=>a+b),r=0;while(r<4&&(x-=o[r])>=0)r++;while(!o[r])r--;return r}
-function make(r){const g=[0,1,1,1,2,2,2,3,3,3][Math.random()*10|0],id=100+Math.floor(Math.random()*1e9),pos=native(id,g),B=BIAS[g].map((b,j)=>b+TWIST[pos][j]),n=B.length,sum=Math.round(rnd(...RAR[r].lv)*n),lv=B.map(b=>clamp(Math.round(sum/n+b+rnd(-.7,.7)),1,MAX));
+function make(r,g=[0,1,1,1,2,2,2,3,3,3][Math.random()*10|0]){const id=100+Math.floor(Math.random()*1e9),pos=native(id,g),B=BIAS[g].map((b,j)=>b+TWIST[pos][j]),n=B.length,sum=Math.round(rnd(...RAR[r].lv)*n),lv=B.map(b=>clamp(Math.round(sum/n+b+rnd(-.7,.7)),1,MAX));
   for(let d;d=sum-lv.reduce((a,b)=>a+b);){const j=Math.random()*n|0;lv[j]=clamp(lv[j]+Math.sign(d),1,MAX)}
-  return{id,r,g,pos,lv,n:FOUND[Math.random()*FOUND.length|0]}}
+  return{id,r,g,pos,f:0,lv,n:FOUND[Math.random()*FOUND.length|0]}}
 // Dribblingen kom till senare. Den sparas för sig (dr), så att lag från äldre versioner går att läsa åt båda hållen.
 // Saknas den blir den snittet av de andra fyra, avrundat uppåt, så att ingen spelares betyg sjunker.
 const mean=a=>Math.ceil(a.slice(0,4).reduce((x,y)=>x+y,0)/4);
 const pack1=c=>[c.id,c.r,c.g,c.lv.slice(0,4).join('.'),c.n].join('|');
-function unpack(s,dr,cp){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.').map(Number);if(g&&lv.length===4)lv.push(int(dr,1,MAX,mean(lv)));if(a.length<5||!BIAS[g]||lv.length!==BIAS[g].length||!lv.every(v=>v>=1&&v<=MAX)||!(+a[0]>=0))return null;const id=Math.round(+a[0]),q=int(cp,0,7,-1);return{id,r:int(a[1],0,4,0),g,pos:GOF[q]===g?q:native(id,g),lv:lv.map(Math.round),n:text(a.slice(4).join('|'),12,'Okänd')}}
+function unpack(s,dr,cp,cf){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.').map(Number);if(g&&lv.length===4)lv.push(int(dr,1,MAX,mean(lv)));if(a.length<5||!BIAS[g]||lv.length!==BIAS[g].length||!lv.every(v=>v>=1&&v<=MAX)||!(+a[0]>=0))return null;const id=Math.round(+a[0]),q=int(cp,0,7,-1);return{id,r:int(a[1],0,4,0),g,pos:GOF[q]===g?q:native(id,g),f:int(cf,0,100,0),lv:lv.map(Math.round),n:text(a.slice(4).join('|'),12,'Okänd')}}
 
 // ---------- Sparat lag ----------
 const int=(v,a,b,d)=>Number.isFinite(+v)?clamp(Math.round(+v),a,b):d,text=(v,n,d)=>(typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'')||d;
@@ -54,9 +54,9 @@ function closet(s){const own=(Array.isArray(s.own)?s.own:[]).map(Shirt.read).fil
 function norm(s){s=s&&typeof s==='object'?s:{};
   return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),...closet(s),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
     fo:int(s.fo,0,FORMS.length-1,0),names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>{const a=s.lv?.['p'+i],q=p[3].map((b,j)=>int(a?.[j],1,MAX,b));if(i&&a&&!(a[4]>0))q[4]=Math.max(q[4],mean(q));return q}),
-    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),po:SPOTS.map((_,i)=>{const q=int(s.po?.[i]??NaN,0,7,AT[i]);return!q===!i?q:AT[i]}),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map((c,i)=>unpack(c,s.dr?.[i]||NaN,s.cp?.[i]??NaN)).filter(Boolean).slice(0,CAP+11)}}
+    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),po:SPOTS.map((_,i)=>{const q=int(s.po?.[i]??NaN,0,7,AT[i]);return!q===!i?q:AT[i]}),fm:SPOTS.map((_,i)=>int(s.fm?.[i]??NaN,0,100,0)),mk:[int(s.mk?.[0]??NaN,1,2e9,1+((Array.isArray(s.seed)?s.seed:[]).reduce((a,b)=>a+(+b||0),0)+(+s.op||0)*7919)%2e9),int(s.mk?.[1]??NaN,0,1023,0)],pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map((c,i)=>unpack(c,s.dr?.[i]||NaN,s.cp?.[i]??NaN,s.cf?.[i]??NaN)).filter(Boolean).slice(0,CAP+11)}}
 // databasen tar inte listor i listor, så nivåerna sparas som p0..p10
-const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],po:[...T.po],cp:T.cards.map(c=>c.pos),pk:[...T.pk],own:T.own.map(Shirt.code),cards:T.cards.map(pack1),dr:T.cards.map(c=>c.lv[4]||0),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
+const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],po:[...T.po],cp:T.cards.map(c=>c.pos),fm:[...T.fm],cf:T.cards.map(c=>c.f),mk:[...T.mk],pk:[...T.pk],own:T.own.map(Shirt.code),cards:T.cards.map(pack1),dr:T.cards.map(c=>c.lv[4]||0),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
 let T=norm(store.team),doc=null,busy=false,dirty=false,timer=0;
 function keep(){store.team=plain();save()}
 function changed(){T.rev++;keep();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)}
@@ -87,11 +87,32 @@ const teamRate=n=>Math.round(n.lv.reduce((a,l,i)=>a+rateOf(worth(l,n.po[i],i,n.f
 // byter formation och ställer de tio utespelarna där de sammanlagt gör mest nytta. Den som är lika bra kvar står kvar.
 function shape(fo){if(!FORMS[fo]||fo===T.fo)return false;T.fo=fo;const N=10,gain=[...Array(N)].map((_,p)=>[...Array(N)].map((_,i)=>worth(T.lv[p+1],T.po[p+1],i+1).reduce((a,b)=>a+b,0)-2*loss(T.po[p+1],i+1)**2+(p===i?.01:0)));
   const val=Array(1<<N).fill(-1),from=Array(1<<N);val[0]=0;for(let m=0;m<val.length-1;m++){let i=0;for(let q=m;q;q&=q-1)i++;for(let p=0;p<N;p++)if(!(m>>p&1)){const k=m|1<<p,v=val[m]+gain[p][i];if(v>val[k]){val[k]=v;from[k]=p}}}
-  const who=[];for(let m=val.length-1;m;m^=1<<from[m])who.unshift(from[m]+1);for(const k of['names','lv','rar','seed','po'])T[k]=[T[k][0],...who.map(p=>T[k][p])];changed();return true}
-function trade(a,b){if(!a||!b||a===b)return false;for(const k of['names','lv','rar','seed','po'])[T[k][a],T[k][b]]=[T[k][b],T[k][a]];changed();return true}
+  const who=[];for(let m=val.length-1;m;m^=1<<from[m])who.unshift(from[m]+1);for(const k of['names','lv','rar','seed','po','fm'])T[k]=[T[k][0],...who.map(p=>T[k][p])];changed();return true}
+function trade(a,b){if(!a||!b||a===b)return false;for(const k of['names','lv','rar','seed','po','fm'])[T[k][a],T[k][b]]=[T[k][b],T[k][a]];changed();return true}
 const find=id=>T.cards.findIndex(c=>c.id===id);
-function swap(i,id){const k=find(id);if(k<0||!T.cards[k].g!==!i)return false;const c=T.cards[k];T.cards[k]={id:T.seed[i],r:T.rar[i],g:GOF[T.po[i]],pos:T.po[i],lv:T.lv[i],n:T.names[i]};T.seed[i]=c.id;T.po[i]=c.pos;T.rar[i]=c.r;T.lv[i]=c.lv;T.names[i]=c.n;changed();return true}
-function sell(id){const k=find(id);if(k<0)return 0;const n=RAR[T.cards[k].r].sell;T.cards.splice(k,1);T.pts+=n;changed();return n}
+function swap(i,id){const k=find(id);if(k<0||!T.cards[k].g!==!i)return false;const c=T.cards[k];T.cards[k]=cardOf(i);put(i,c);changed();return true}
+const cardOf=i=>({id:T.seed[i],r:T.rar[i],g:GOF[T.po[i]],pos:T.po[i],f:T.fm[i],lv:T.lv[i],n:T.names[i]}),put=(i,c)=>{T.seed[i]=c.id;T.po[i]=c.pos;T.rar[i]=c.r;T.lv[i]=c.lv;T.names[i]=c.n;T.fm[i]=c.f};
+
+// ---------- Värde och marknad ----------
+// Värdet: grundvärde efter korttyp, plus hälften av vad uppgraderingarna utöver det vanliga är värda, plus formen (0-100 %) från ligan.
+// Direktförsäljning ger halva värdet, så det lönar sig aldrig att uppgradera bara för att sälja.
+const paid=lv=>lv.reduce((a,l)=>a+10*l*(l-1),0),USUAL=[[260,480,900,1590,2220],[430,960,1700,2690,3680]]; // vad nivåerna brukar vara värda per korttyp: målvakt, utespelare
+const five=n=>Math.max(5,Math.round(n/5)*5),near5=n=>n<100?Math.round(n):five(n),value=c=>near5(Math.max(RAR[c.r].v/2,RAR[c.r].v+.5*(paid(c.lv)-USUAL[c.g?1:0][c.r]))*(1+c.f/100));
+const sellPrice=c=>five(value(c)/2),tradeIn=c=>five(value(c)*.8),swapCost=(o,c)=>Math.max(0,o.price-tradeIn(c));
+// Efter varje ligamatch. log: mål och målgivande passningar per plats. Bra insatser höjer värdet, en blek förlust sänker det lite.
+function perform(log,f,a){const up=T.fm.map((was,i)=>{const g=GOF[at(i)];let d=Math.min(15,log.g[i]*5)+Math.min(8,log.a[i]*4)+(a?0:[6,5,2,0][g]);if(f>a)d++;else if(!d&&f<a)d=-2;T.fm[i]=clamp(was+d,0,100);return T.fm[i]-was});restock();
+  const top=up.map((d,i)=>i).filter(i=>up[i]>1).sort((x,y)=>up[y]-up[x]).slice(0,2);return top.length?` Värdet stiger: ${top.map(i=>`${T.names[i]} +${up[i]} %`).join(' och ')}.`:''}
+const BUYODDS=[[.4,.38,.17,.045,.005],[.25,.42,.25,.07,.01],[.12,.38,.36,.12,.02],[.05,.28,.43,.2,.04],[.02,.18,.45,.28,.07]]; // utbudet per division
+function restock(){T.mk=[1+Math.floor(Math.random()*2e9),0];changed()}
+// Utbudet räknas fram ur ett sparat frö, så att det är likadant varje gång man öppnar marknaden mellan två matcher.
+let shelf={};function stock(){const key=T.mk[0]+'/'+T.lg.dv;if(shelf.key!==key){const R=Math.random;let q=T.mk[0]>>>0;Math.random=()=>{q=q+0x6D2B79F5>>>0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    try{const seen=[...T.names,...T.cards.map(c=>c.n)],list=[3,1,2,0,3,1,2,3,1,2].map((g,k)=>{let x=Math.random(),r=0;const odds=BUYODDS[T.lg.dv];while(r<4&&(x-=odds[r])>=0)r++;const c=make(r,g);c.n=FOUND[(FOUND.indexOf(c.n)+k*7)%FOUND.length];c.f=Math.random()<.5?0:Math.round(rnd(5,45));
+      const dv=clamp(T.lg.dv+(Math.random()*3|0)-1,0,4),club=League.club(dv,1+(Math.random()*7|0)).n;return{k,c,club,price:five(value(c)*rnd(.95,1.15))}});
+      const used=new Set();for(const o of list){while(used.has(o.c.n))o.c.n=FOUND[(FOUND.indexOf(o.c.n)+1)%FOUND.length];used.add(o.c.n)}shelf={key,list}}finally{Math.random=R}}
+  return shelf.list.map(o=>({...o,c:{...o.c,lv:[...o.c.lv]},sold:!!(T.mk[1]>>o.k&1)}))}
+function buyPlayer(k){const o=stock()[k];if(!o||o.sold||T.cards.length>=CAP||T.pts<o.price)return false;T.pts-=o.price;T.mk[1]|=1<<k;T.cards.push(o.c);changed();return true}
+function barter(k,own){const o=stock()[k],b=own.i==null?find(own.id):-1;if(!o||o.sold||(own.i==null?b<0:!own.i!==!o.c.g))return false;const old=own.i==null?T.cards[b]:cardOf(own.i),cost=swapCost(o,old);if(T.pts<cost)return false;T.pts-=cost;T.mk[1]|=1<<k;if(own.i==null)T.cards[b]=o.c;else put(own.i,o.c);changed();return true}
+function sell(id){const k=find(id);if(k<0)return 0;const n=sellPrice(T.cards[k]);T.cards.splice(k,1);T.pts+=n;changed();return n}
 // arenan: nivåerna byggs i ordning, och man kan spela på alla man har byggt
 function build(k){const L=Stadium.LEVELS[k];if(k!==T.ar+1||!L||T.pts<L.price)return false;T.pts-=L.price;T.ar=T.sh=k;changed();return true}
 function ground(k){if(k>T.ar)return;T.sh=k;changed()}
@@ -103,7 +124,8 @@ function useKit(i){if(!kitsAll()[i])return false;T.kit=i;changed();return true}
 function dropKit(i){const j=i-FREE.length;if(!T.own[j])return;T.own.splice(j,1);if(T.kit===i)T.kit=0;else if(T.kit>i)T.kit--;changed()}
 const mainly=()=>Shirt.main(kitNow()),keeper=()=>['#23c4b4','#ff5fa8','#b6f23c'].find(c=>kitNow().shirt&&mainly().every(k=>Shirt.near(c,k)>.45))||'#ff7a1a';
 // två tryck för att sälja, så att ingen stjärna försvinner av misstag
-function sellBtn(c,done){const b=el('button','sell'),txt=`Sälj ${RAR[c.r].sell} p`;let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);if(sell(c.id)){sound('coin');done()}};return b}
+const sellBtn=(c,done)=>sure(el('button','sell'),`Sälj ${sellPrice(c)} p`,()=>{if(sell(c.id)){sound('coin');done()}});
+function sure(b,txt,done){let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);t=0;done()};return b}
 
 // ---------- Utseende i spelet ----------
 const short=()=>(T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'LAG').toUpperCase();
@@ -122,8 +144,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const pics=new Map();let drawing=false;
 function face(im,c){const k=[c.id,c.g===0,c.no||'',kitSig()].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
 async function nextFace(){try{await document.fonts?.load('800 29px "Saira Condensed"');await PIC.ready}catch{}
-  const im=$('team').hidden?null:$('team').querySelector('img[data-k]:not([src])');if(!im){drawing=false;return}const k=im.dataset.k;if(pics.size>150)pics.delete(pics.keys().next().value);pics.set(k,Pack.portrait(im.who));
-  $('team').querySelectorAll('img[data-k]').forEach(o=>{if(o.dataset.k===k)o.src=pics.get(k)});setTimeout(nextFace,50)}
+  const root=['team','mk'].map(i=>$(i)).find(e=>!e.hidden),im=root?.querySelector('img[data-k]:not([src])');if(!im){drawing=false;return}const k=im.dataset.k;if(pics.size>150)pics.delete(pics.keys().next().value);pics.set(k,Pack.portrait(im.who));
+  root.querySelectorAll('img[data-k]').forEach(o=>{if(o.dataset.k===k)o.src=pics.get(k)});setTimeout(nextFace,50)}
 const mine=i=>({id:T.seed[i],r:T.rar[i],g:groupOf(i),lv:T.lv[i],n:T.names[i],no:i+1});
 const spots=SPOTS.map((s,i)=>{const b=el('button','spot');b.type='button';b.append(el('b'),el('img'),el('span'),el('i'));b.onclick=()=>{if(moving){if(!i)return;if(i!==sel&&trade(sel,i))sound('win0');moving=false;sel=i;render();apply();return}sel=i;render()};$('pitch').append(b);return b});
 const chips=FORMS.map((f,k)=>{const b=el('button','',f.n);b.type='button';b.onclick=()=>{const who=T.seed[sel];moving=false;if(shape(k)){sound('touch');sel=Math.max(0,T.seed.indexOf(who));render();apply()}else render()};$('forms').append(b);return b});
@@ -133,7 +155,7 @@ function render(){
   if(document.activeElement!==$('tname'))$('tname').value=T.name;$('tpts').textContent=T.pts;
   $('trec').textContent=`${T.w} segrar, ${T.d} oavgjorda, ${T.l} förluster`;
   chips.forEach((b,k)=>b.setAttribute('aria-pressed',k===T.fo));spots.forEach((b,i)=>{const[x,y]=FORMS[T.fo].b[i];b.style.left=50+x*43+'%';b.style.top=(1-y)*100+'%';b.firstChild.textContent=rating(i);b.children[2].textContent=T.names[i];const off=loss(T.po[i],i),tag=b.lastChild;tag.textContent=POS[T.po[i]][1];tag.className=off?'off'+off:'';b.classList.toggle('fit',moving&&i>0&&i!==sel&&!loss(T.po[sel],i));b.disabled=moving&&!i;b.style.setProperty('--r',RAR[T.rar[i]].c);face(b.children[1],mine(i));b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-label',`${T.names[i]}, ${posName(i)}, betyg ${rating(i)}${loss(T.po[i],i)?`, trivs som ${POS[T.po[i]][0].toLowerCase()}`:''}`)});
-  if(document.activeElement!==$('pname'))$('pname').value=T.names[sel];$('ppos').textContent=`${posName(sel)}, nummer ${sel+1}`;$('prate').textContent=rating(sel);const lost=rateOf(T.lv[sel])-rating(sel),fit=$('pfit');fit.textContent=lost?`Trivs som ${POS[T.po[sel]][0].toLowerCase()}, −${lost} här`:'På rätt plats';fit.className=lost?'bad':'';$('pmove').hidden=!sel;$('pmsg').hidden=!moving;if(moving)$('pmsgT').textContent=`Vem ska ${T.names[sel]} byta plats med? Gul ram är rätt position.`;const now=real(sel);$('pbig').style.setProperty('--r',RAR[T.rar[sel]].c);$('pbig').classList.toggle('shine',T.rar[sel]>1);$('pbn').textContent=T.names[sel];$('pbr').textContent=RAR[T.rar[sel]].n;face($('pface'),mine(sel));
+  if(document.activeElement!==$('pname'))$('pname').value=T.names[sel];$('ppos').textContent=`${posName(sel)}, nummer ${sel+1}`;$('prate').textContent=rating(sel);const lost=rateOf(T.lv[sel])-rating(sel),fit=$('pfit');fit.textContent=lost?`Trivs som ${POS[T.po[sel]][0].toLowerCase()}, −${lost} här`:'På rätt plats';fit.className=lost?'bad':'';$('pval').textContent=`Värde ${value(cardOf(sel))} p`+(T.fm[sel]?`, form +${T.fm[sel]} %`:'');$('pmove').hidden=!sel;$('pmsg').hidden=!moving;if(moving)$('pmsgT').textContent=`Vem ska ${T.names[sel]} byta plats med? Gul ram är rätt position.`;const now=real(sel);$('pbig').style.setProperty('--r',RAR[T.rar[sel]].c);$('pbig').classList.toggle('shine',T.rar[sel]>1);$('pbn').textContent=T.names[sel];$('pbr').textContent=RAR[T.rar[sel]].n;face($('pface'),mine(sel));
   attrs(sel).forEach(([,label],j)=>{const r=rows[j],l=T.lv[sel][j],full=l>=MAX,c=cost(l);r.row.hidden=false;r.name.textContent=label;r.bar.setAttribute('aria-label',`${label} ${now[j]} av ${MAX}`);[...r.bar.children].forEach((p,n)=>p.className=n<now[j]?'on':n<l?'lost':'');
     r.b.textContent=full?'Max':`+1 för ${c} p`;r.b.disabled=full||T.pts<c;r.b.setAttribute('aria-label',full?`${label} är på max`:`Höj ${label} för ${c} poäng`)});
   for(let j=attrs(sel).length;j<rows.length;j++)rows[j].row.hidden=true;
@@ -156,5 +178,5 @@ for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.b
 $('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){if(moving){moving=false;render()}else close()}});
 // byter ut hela laget mot ett från en sparkod. Räknaren höjs, så att kontots sparning följer med
 function restore(v){const r=T.rev;T=norm(v);T.rev=Math.max(r,T.rev);changed()}
-return{plain,norm,restore,save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,target,rateAt,teamRate,trade,shape,loss,POS,FORMS,posName,layout:()=>FORMS[T.fo].f,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,real(i)[j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+return{plain,norm,restore,save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,target,rateAt,teamRate,trade,shape,el,face,sure,cardOf,value,sellPrice,tradeIn,swapCost,perform,restock,stock,buyPlayer,barter,loss,POS,FORMS,posName,layout:()=>FORMS[T.fo].f,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,real(i)[j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
 })();

@@ -19,5 +19,5 @@
   addEventListener('pointerup',arm);
   addEventListener('popstate',()=>{armed=false;
     if(MODE==='match'&&Match.live()){Match.pause();arm()}
-    else for(const[view,back]of[['pk','pkBack'],['ks','ksBack'],['sv','svBack'],['ar','arBack'],['team','tback'],['league','lgBack']])if(!$(view).hidden){$(back).click();arm();break}});
+    else for(const[view,back]of[['pk','pkBack'],['ks','ksBack'],['sv','svBack'],['ar','arBack'],['mk','mkBack'],['team','tback'],['league','lgBack']])if(!$(view).hidden){$(back).click();arm();break}});
 })();

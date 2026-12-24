@@ -37,15 +37,17 @@ const best=()=>{const T=Team.data;return[...Array(10)].map((_,i)=>i+1).sort((a,b
 function card(x,p,cx,cy,rot,s){const w=88,h=122;x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);shade(x,14,6,'#0009');box(x,-w/2,-h/2,w,h,9);x.fillStyle=p.c;x.fill();flat(x);x.clip();x.fillStyle=grad(x,-w/2,-h/2,w/2,h/2,'#ffffffb8','#ffffff00','#00000030');x.fillRect(-w/2,-h/2,w,h);
   const im=faces.get(p.k);if(im)x.drawImage(im,-46,-36,96,96);x.fillStyle='#22123a';x.fillRect(-w/2,h/2-25,w,25);x.fillStyle='#fff';x.font=`800 18px ${FACE}`;x.textAlign='center';x.fillText(p.n,0,h/2-7,w-10);x.fillStyle='#22123a';x.textAlign='left';x.font=`800 31px ${FACE}`;x.fillText(p.r,-w/2+7,-h/2+29);x.restore()}
 function squad(x){for(let i=0;i<8;i++){x.fillStyle=i%2?'#3f9a4a':'#368a42';x.fillRect(i*50,0,51,H)}x.strokeStyle='#ffffff66';x.lineWidth=3;x.beginPath();x.arc(200,100,86,0,7);x.moveTo(200,0);x.lineTo(200,H);x.stroke();glowAt(x,200,60,220,'#eaffd8',.35);const[a,b,c]=best();card(x,b,122,94,-.2,1);card(x,c,278,94,.2,1);card(x,a,200,86,0,1.180)}
-let busy=false;async function snap(){if(busy)return;busy=true;try{await document.fonts?.load(`800 29px ${FACE}`);await PIC.ready;for(const p of best()){if(faces.has(p.k))continue;await new Promise(r=>setTimeout(r,120));if(MODE!=='min'||$('panel').hidden)break;const im=new Image();im.src=Pack.portrait(p.who);await im.decode();if(faces.size>24)faces.delete(faces.keys().next().value);faces.set(p.k,im);show('go3',squad)}}catch{}busy=false}
+// ---------- Marknaden: din bästa spelare byter plats med veckans dyraste, med en prislapp ----------
+const want=()=>{const a=Team.stock().filter(o=>o.c.g).sort((x,y)=>y.price-x.price),o=a.find(o=>!o.sold)||a[0],c=o.c;return{n:c.n,r:Team.rateOf(c.lv),c:Team.RAR[c.r].c,k:[c.id,'mk',Team.kitId()].join(),price:o.price,who:{id:c.id,g:c.g,n:c.n}}};
+function fair(x){const o=want();x.fillStyle=grad(x,0,0,W,H,'#0f7f86','#123a78');x.fillRect(0,0,W,H);x.save();x.translate(200,96);for(let i=0;i<18;i++){x.rotate(Math.PI/9);x.fillStyle='#ffffff0d';x.beginPath();x.moveTo(0,0);x.lineTo(-30,-330);x.lineTo(30,-330);x.fill()}x.restore();glowAt(x,200,86,170,'#9ffbe6',.4);
+  card(x,best()[0],137,90,-.13,1.030);card(x,o,263,90,.13,1.030);
+  for(const[y,d]of[[60,1],[104,-1]]){x.save();x.translate(200,y);x.scale(d,1);shade(x,7,3,'#0009');x.fillStyle=d>0?'#ffd21f':'#ffffff';x.beginPath();x.moveTo(-34,-8);x.lineTo(8,-8);x.lineTo(8,-20);x.lineTo(36,0);x.lineTo(8,20);x.lineTo(8,8);x.lineTo(-34,8);x.closePath();x.fill();x.restore()}
+  x.save();x.translate(298,38);x.rotate(.13);shade(x,8,4,'#0009');x.font=`800 24px ${FACE}`;const t=o.price+' p',w=x.measureText(t).width+34;x.fillStyle='#ffffff';x.beginPath();x.moveTo(-w/2,0);x.lineTo(-w/2+14,-17);x.lineTo(w/2,-17);x.lineTo(w/2,17);x.lineTo(-w/2+14,17);x.closePath();x.fill();flat(x);x.fillStyle='#123a78';x.beginPath();x.arc(-w/2+14,0,3.500,0,7);x.fill();x.textAlign='center';x.fillText(t,8,8.500);x.restore()}
+let busy=false;async function snap(){if(busy)return;busy=true;try{await document.fonts?.load(`800 29px ${FACE}`);await PIC.ready;for(const p of[...best(),want()]){if(faces.has(p.k))continue;await new Promise(r=>setTimeout(r,120));if(MODE!=='min'||$('panel').hidden)break;const im=new Image();im.src=Pack.portrait(p.who);await im.decode();if(faces.size>24)faces.delete(faces.keys().next().value);faces.set(p.k,im);show('go3',squad);show('go10',fair)}}catch{}busy=false}
 
 // ---------- Vänskapsmatch, Sista minuten och ligans pokal ----------
 function duel(x){const o=Team.suit(),q=Match.solhamn();x.fillStyle=grad(x,0,0,0,H,blend(o.shirt,'#0d0618',.35),blend(o.shirt,'#0d0618',.72));x.fillRect(0,0,W,H);x.fillStyle=grad(x,0,0,0,H,blend(q.shirt,'#0d0618',.25),blend(q.shirt,'#0d0618',.7));x.beginPath();x.moveTo(236,0);x.lineTo(W,0);x.lineTo(W,H);x.lineTo(164,H);x.fill();x.strokeStyle='#ffffffd0';x.lineWidth=5;x.beginPath();x.moveTo(236,0);x.lineTo(164,H);x.stroke();
   shirt(x,o,136,26,134,-.09);shirt(x,q,268,26,134,.09);ball(x,200,142,25)}
-function clock(x){x.fillStyle=grad(x,0,0,0,H,'#0a1236','#1c2c6b','#1d5a38');x.fillRect(0,0,W,H);x.fillStyle='#2a7a44';x.fillRect(0,168,W,60);const seat=['#ffd21f','#ffffff','#8a4bf0','#e0263c','#6ec3f4'];for(let r=0;r<5;r++)for(let i=0;i<50;i++){x.fillStyle=seat[(i*7+r*3+(i*i)%5)%5];x.globalAlpha=.22+r*.06;x.beginPath();x.arc(i*8.200+(r%2)*4,128+r*9,2.800,0,7);x.fill()}x.globalAlpha=1;
-  for(const a of[52,348]){glowAt(x,a,34,130,'#dfeaff',.85);x.strokeStyle='#5b6791';x.lineWidth=5;x.beginPath();x.moveTo(a,40);x.lineTo(a,130);x.stroke();for(let i=0;i<6;i++){x.fillStyle='#fff';x.beginPath();x.arc(a-14+i%3*14,28+(i/3|0)*13,5,0,7);x.fill()}}
-  shade(x,16,6,'#000b');box(x,96,30,208,96,10);x.fillStyle='#2b3150';x.fill();flat(x);box(x,103,37,194,82,6);x.fillStyle='#05060d';x.fill();x.textAlign='center';x.fillStyle='#ffb51f';x.shadowColor='#ff8a00';x.shadowBlur=16*S;x.font=`800 76px ${FACE}`;x.fillText('89:50',200,105,176);flat(x);
-  x.save();box(x,103,37,194,82,6);x.clip();x.strokeStyle='#05060d80';x.lineWidth=.9;x.beginPath();for(let i=103;i<298;i+=4){x.moveTo(i,37);x.lineTo(i,119)}for(let i=37;i<120;i+=4){x.moveTo(103,i);x.lineTo(297,i)}x.stroke();x.restore()}
 function arena(x,im){x.drawImage(im,0,0,W,H)}
 
 // ---------- Sätt bilderna på knapparna ----------
@@ -53,7 +55,7 @@ const done={};
 function show(id,f,...a){const c=document.createElement('canvas');c.width=W*S;c.height=H*S;const x=c.getContext('2d');x.scale(S,S);f(x,...a);$(id).style.setProperty('--art',`url(${c.toDataURL('image/jpeg',.88)})`)}
 const once=(id,k,f,...a)=>{if(done[id]!==k){done[id]=k;show(id,f,...a)}};
 async function draw(){try{await document.fonts?.load(`800 29px ${FACE}`)}catch{}const T=Team.data,kit=Team.kitId();
-  once('go5',kit,duel);once('go2','1',clock);once('go4','1',packs);once('go7',kit+T.own.map(Shirt.code),shop);once('go3',best().map(p=>p.k+p.n+p.r+p.c).join(),squad);snap();
+  once('go5',kit,duel);const star=want();once('go10',[best()[0].k,star.k,star.price].join(),fair);once('go4','1',packs);once('go7',kit+T.own.map(Shirt.code),shop);once('go3',best().map(p=>p.k+p.n+p.r+p.c).join(),squad);snap();
   if(done.go6!==T.sh){done.go6=T.sh;const im=new Image();im.onload=()=>show('go6',arena,im);im.src='data:image/jpeg;base64,'+ARENAPIC[T.sh]}}
 
 // ---------- Styrningen: visas alltid där det finns plats, annars med en knapp ----------
