@@ -74,7 +74,7 @@ const away=c=>{$('awayName').textContent=c.n.slice(0,3).toUpperCase();$('awayNam
 function leave(){endReplay();$('shoot').textContent='Skjut';away(SOL);$('me').hidden=$('tag').hidden=$('star').hidden=true;M.st='off';M.so=M.set=null;M.penCam=false;M.paused=false;show(false);for(const r of[ctlRing,passRing,warn,land,landDot,line])r.visible=false;$('to').hidden=true;M.pa=M.queue=null;$('radar').hidden=$('pause').hidden=true;$('fade').classList.remove('on')}
 const score=()=>{$('score').textContent=M.score.join('–')+(M.so?` (${M.so.s.join('–')})`:'')};
 function note(t,s=1.800){say(t);M.label=s}
-const stats=()=>{const a=M.stats,s=a.poss[0]+a.poss[1]||1;return`Skott ${a.shots.join('–')}. Bollinnehav ${Math.round(a.poss[0]/s*100)} %. Offside ${M.calls.off.join('–')}. Regelbrott ${M.calls.foul.join('–')}.`};
+const stats=()=>{const a=M.stats,s=a.poss[0]+a.poss[1]||1;return`Skott ${a.shots.join('–')}. Bollinnehav ${Math.round(a.poss[0]/s*100)} %. Offside ${M.calls.off.join('–')}. Regelbrott ${M.calls.foul.join('–')}.`};
 const prize=n=>(n?` +${n} poäng.`:"")+Team.gift();
 const real=()=>!M.auto&&!M.bot,teamBtn={c:"Mitt lag",cf:()=>Team.open()};
 const giveUp=()=>{const s=League.finish(0,3,true);M.st='full';openPanel({head:'Förlust',txt:`Du lämnade matchen, så ${M.foe.n} vinner med 3–0.${s}`,a:'Till tabellen',af:League.open})},quit=()=>M.lg?{b:'Ge upp (0–3)',bf:giveUp}:{b:'Avsluta',bf:mainMenu};
@@ -83,7 +83,7 @@ function whistleOff(){
   if(!M.half)openPanel({head:'Halvtid',txt:`${M.score.join('–')}. ${stats()}`,a:'Andra halvlek',af:()=>{M.half=1;M.clock=0;$('panel').hidden=true;kickoff(1)},...quit()});
   else if(M.lg&&real()){const[a,b]=M.score,s=League.finish(a,b);if(a>b){G.cheer=1;party(M.ctl)}openPanel({head:a>b?'Seger!':a<b?'Förlust':'Oavgjort',txt:`${a}–${b} mot ${M.foe.n}.${s} ${stats()}`,a:'Till tabellen',af:League.open})}
   else{const[a,b]=M.score,won=prize(real()?Team.award(a>b?'w':a<b?'l':'d'):0);if(a===b)return openPanel({head:'Oavgjort',txt:`${a}–${b}.${won} ${stats()}`,a:'Avgör på straffar',af:shootout,b:'Meny',bf:mainMenu});if(a>b){G.cheer=1;party(M.ctl)}openPanel({head:a>b?'Seger!':a<b?'Förlust':'Oavgjort',txt:`${a}–${b}.${won} ${stats()}`,a:'Ny match',af:enter,b:'Meny',bf:mainMenu,...teamBtn})}}
-function pause(){if(!live()||M.paused)return;M.paused=true;aimPtr=null;stick(null);if(M.st==='aim')M.st='play';openPanel({head:'Paus',txt:`${M.score.join('–')}. ${stats()}`,a:'Fortsätt',af:()=>{M.paused=false;$('panel').hidden=true},...quit()})}
+function pause(){if(!live()||M.paused)return;M.paused=true;aimPtr=null;stick(null);if(M.st==='aim')M.st='play';openPanel({head:'Paus',txt:`${M.score.join('–')}. ${stats()}`,a:'Fortsätt',af:()=>{M.paused=false;$('panel').hidden=true},...quit()});$('keys').hidden=false}
 const live=()=>MODE==='match'&&(M.st==='play'||M.st==='aim')&&!M.paused;
 function dead(label,fn){if(M.st==='aim'){aimPtr=null}M.st='dead';M.off=[];M.t=0;M.after=fn;M.shot=null;M.recv=null;note(label);sound('whistle');buttons()}
 function clearRoom(x,z,team,r=8){for(const p of all)if(p.team!==team&&!p.gk){const d=hyp(p.x-x,p.z-z)||1;if(d<r){p.x=clamp(x+(p.x-x)/d*r,-HW+1,HW-1);p.z=clamp(z+(p.z-z)/d*r,1,LEN-1)}}}
@@ -512,5 +512,5 @@ const ST={yaw:Math.PI,at:null,turn:false};
 function steer2(dt){const[x,y]=wish();if(hyp(x,y)<.12||M.snap){ST.yaw=M.yaw;ST.at=null}else{const a=Math.atan2(y,x);if(ST.at===null){ST.at=a;ST.yaw=M.yaw;ST.turn=false}if(Math.abs(wrap(a-ST.at))>.35)ST.turn=true;if(ST.turn){ST.at=a;ST.yaw+=wrap(M.yaw-ST.yaw)*ease(9,dt);if(Math.abs(wrap(M.yaw-ST.yaw))<.04)ST.turn=false}}
   const fx=Math.sin(ST.yaw),fz=Math.cos(ST.yaw);inp.x=fx*-y-fz*x;inp.z=fz*-y+fx*x}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-return{starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);step2(dt)},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
+return{solhamn:()=>League.strip(SOL,Team.mainly()),starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);step2(dt)},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
 })();

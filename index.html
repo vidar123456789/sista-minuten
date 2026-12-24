@@ -155,9 +155,18 @@ body:not(.touch) .btn{display:none}
 #ksActs{display:flex;gap:8px;margin-top:8px}#ks #ksGo,#ks #ksNew{flex:1;min-height:54px;font-size:22px;background:var(--hot);color:var(--dark)}#ks #ksGo.alt{background:#fff}#ks #ksGo:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}#ks #ksDrop{padding:0 18px}
 @media(max-height:480px),(min-aspect-ratio:23/20){#ksBox{position:absolute;right:0;top:0;bottom:0;width:min(50%,520px);display:flex;flex-direction:column;justify-content:center;padding:58px 14px 10px}#ksBox>*{width:100%}#ksPad{margin-right:min(50%,520px)}#ksMake{flex:0 1 auto}}
 @media(max-height:480px){#ksName{font-size:22px;margin-bottom:5px}#ksPane{margin-top:5px;height:min(206px,calc(100vh - 212px))}#ksPane .krow.two{grid-template-rows:1fr}#ks #ksParts button{min-height:46px;gap:3px}#ksParts i{width:16px;height:16px}#ksInks{margin-top:6px;gap:5px}#ks #ksInks button{min-height:36px}#ksText label{display:none}#ks #ksBrand{min-height:44px;margin-bottom:8px}#ks #ksGo,#ks #ksNew{min-height:46px;font-size:19px}}
-@media(max-width:560px) and (min-height:481px){#acts.menu{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:400px;margin-left:auto;margin-right:auto}#panel .menu button{padding:0 6px;min-height:52px;font-size:20px}#panel .menu button{grid-column:span 3}#panel .menu #go7,#panel .menu #go6,#panel .menu #go8{grid-column:span 2}#panel .menu #go,#panel .menu #install{grid-column:1/-1;font-size:23px}}
-@media(max-width:560px) and (min-height:481px) and (max-height:720px){#big{font-size:50px}#keys{font-size:16px;margin-top:8px}#panel .menu button{min-height:46px}#acts.menu{margin-top:10px}#panel{padding-bottom:14px}}
-@media(max-height:480px){h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#acts.menu{gap:6px}#panel .menu button{padding:0 9px}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
+/* menyns bildknappar: bilden ligger i --art och ritas av menu.js */
+#acts.menu{--th:118px;display:grid;grid-template-columns:repeat(6,1fr);gap:9px;max-width:960px;margin-left:auto;margin-right:auto}
+#panel .menu button{padding:0 6px;min-height:46px;font-size:19px;border-radius:10px}#panel .menu #go{grid-column:1/5;min-height:58px;font-size:25px}#panel .menu .art{order:1}#panel .menu #install,#panel .menu #fresh{order:2}#panel .menu #install{grid-column:1/-1}#panel .menu #go8{grid-column:5}#panel .menu #go9{grid-column:6}@media(min-width:700px) and (min-height:700px){#panel .menu #go{grid-column:1/6}#panel .menu #go8{grid-column:6}}
+#panel .menu #go{background:linear-gradient(#ffe066,#ffc91f);box-shadow:0 4px 14px #0006,inset 0 1px #fff9}#panel .menu #go::before{content:"";display:inline-block;width:1.15em;height:1.15em;margin-right:.4em;vertical-align:-.2em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2322123a' d='M6 2h12v2h4v3c0 3-2 5-4.500 5.400A6 6 0 0 1 13.300 15v2.500H16V19h1.500v3h-11v-3H8v-1.500h2.700V15a6 6 0 0 1-4.200-2.600C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.600.8 2.700 2 3.200zm12 0v4.200c1.200-.5 2-1.600 2-3.200V6z'/%3E%3C/svg%3E")}
+#panel .menu .art{display:flex;align-items:flex-end;justify-content:center;height:var(--th);min-height:0;padding:0 4px 9px;border-radius:12px;font-size:20px;text-shadow:0 1px 3px #000,0 0 8px #0009;background:linear-gradient(#0000 45%,#160a28e0 88%),var(--art,linear-gradient(#4a2a78,#2c1650)) center 35%/cover;box-shadow:inset 0 0 0 1.5px #ffffff38,0 4px 14px #0006;transition:transform .12s,filter .12s}
+@media(hover:hover){#panel .menu .art:hover{transform:translateY(-3px);filter:brightness(1.1)}}#panel .menu button:active{transform:scale(.97)}#panel .menu button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#panel .menu #go8::before,#panel .menu #go9::before{content:"";display:inline-block;width:1.25em;height:1.25em;margin-right:.4em;vertical-align:-.28em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 2v5h9V5h-2.500v3h-2V5zm0 14h10v-6H7z'/%3E%3C/svg%3E")}
+#panel .menu #go9::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M7 6h10c3.500 0 5.500 5 5.500 9 0 4.500-3.500 4.500-5 2l-1.300-2H7.800l-1.300 2c-1.500 2.500-5 2.500-5-2C1.500 11 3.500 6 7 6zm0 2.500V10H5.500v1.600H7v1.500h1.600v-1.500h1.500V10H8.600V8.500zM15.200 13a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm2.600-2.300a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z'/%3E%3C/svg%3E")}#panel .menu.help #go9::before{display:none}
+@media(max-width:699px),(max-height:699px){#acts.help .art{display:none!important}}
+@media(max-width:940px){#panel .menu .art{font-size:17px;white-space:nowrap}}@media(max-width:699px) and (min-height:481px){#panel .menu .art{order:0;font-size:20px}#panel .menu #go8,#panel .menu #go9{order:1}#acts.menu{--th:clamp(66px,12vh,108px);gap:8px;max-width:420px}#panel .menu .art,#panel .menu #go8,#panel .menu #go9{grid-column:span 3}#panel .menu #go{grid-column:1/-1;min-height:54px}}
+@media(max-width:560px) and (min-height:481px) and (max-height:720px){#big{font-size:50px}#keys{font-size:16px;margin-top:8px}#panel .menu button{min-height:42px}#panel .menu #go{min-height:48px}#acts.menu{margin-top:10px}#panel{padding-bottom:14px}}
+@media(max-height:480px){h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#acts.menu{--th:min(86px,25vh);gap:7px}#panel .menu #go{grid-column:1/5;min-height:46px;font-size:21px}#panel .menu #go8{grid-column:5}#panel .menu #go9{grid-column:6}#panel .menu .art{order:1;font-size:17px;padding-bottom:6px;min-height:0}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -180,7 +189,7 @@ body:not(.touch) .btn{display:none}
   <p id="info">Spela en hel match, eller avgör en på tio sekunder.</p>
   <div id="lvlTip"></div><div id="lvl" role="group" aria-label="Motstånd"><button id="lv0">Lätt</button><button id="lv1">Medel</button><button id="lv2">Svår</button></div>
   <dl id="keys"></dl>
-  <div id="acts"><button id="go">Spela ligan</button><button id="go5" hidden>Vänskapsmatch</button><button id="go2">Sista minuten</button><button id="go3" hidden>Mitt lag</button><button id="go4" hidden>Paket</button><button id="go7" hidden>Tröjor</button><button id="go6" hidden>Arena</button><button id="go8" hidden>Sparkod</button></div>
+  <div id="acts"><button id="go">Spela ligan</button><button id="go5" class="art" hidden>Vänskapsmatch</button><button id="go2" class="art">Sista minuten</button><button id="go3" class="art" hidden>Mitt lag</button><button id="go4" class="art" hidden>Paket</button><button id="go7" class="art" hidden>Tröjor</button><button id="go6" class="art" hidden>Arena</button><button id="go8" hidden>Sparkod</button><button id="go9" hidden>Styrning</button></div>
 </div>
 <section id="team" aria-label="Mitt lag" hidden>
   <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
@@ -287,9 +296,9 @@ const CN=170,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new TH
 // ---------- Omgång ----------
 const G={st:'menu',lvl:0,clock:CFG.time,ax:0,ay:1,aimT:0,slow:0,t:0,end:0,win:false,shake:0,net:0,nx:0,ny:0,cheer:0,near:0,cut:0};
 let MODE='min';
-function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('go6').hidden=$('go7').hidden=$('go8').hidden=$('lvlTip').hidden=!menu;$('acts').classList.toggle('menu',!!menu);$('panel').hidden=false}
+function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('go6').hidden=$('go7').hidden=$('go8').hidden=$('go9').hidden=$('lvlTip').hidden=!menu;$('acts').classList.toggle('menu',!!menu);$('panel').hidden=false}
 function mainMenu(){MODE='min';Match.leave();G.lvl=0;setup();G.st='menu';$('score').textContent='1–1';$('row').hidden=true;say('');touchUi();
-  openPanel({head:'Sista minuten',txt:`${League.label()}. Två lag går upp, två åker ner.`,a:'Spela ligan',af:()=>League.open(),b:'Sista minuten',bf:()=>{G.lvl=0;start()},c:'Mitt lag',cf:()=>Team.open(),menu:true});Team.apply()}
+  openPanel({head:'Sista minuten',txt:`${League.label()}. Två lag går upp, två åker ner.`,a:'Spela ligan',af:()=>League.open(),b:'Sista minuten',bf:()=>{G.lvl=0;start()},c:'Mitt lag',cf:()=>Team.open(),menu:true});Team.apply();Menu.open()}
 const inp={x:0,z:0,keys:{}};
 const isPlay=()=>G.st==='play'||G.st==='aim';
 function setup(){
@@ -490,6 +499,8 @@ function sound(k){if(store.mute)return;try{audio();ac.resume();const t=ac.curren
 <script src="grounds.js"></script>
 <script src="wardrobe.js"></script>
 <script src="savecode.js"></script>
+<script src="arenapics.js"></script>
+<script src="menu.js"></script>
 <script>
 // ---------- Start ----------
 const hot=window.claude?.hot;hot?.snapshot(()=>({}));
