@@ -56,7 +56,7 @@ function show(id,f,...a){const c=document.createElement('canvas');c.width=W*S;c.
 const once=(id,k,f,...a)=>{if(done[id]!==k){done[id]=k;show(id,f,...a)}};
 async function draw(){try{await document.fonts?.load(`800 29px ${FACE}`)}catch{}const T=Team.data,kit=Team.kitId();
   once('go5',kit,duel);const star=want();once('go10',[best()[0].k,star.k,star.price].join(),fair);once('go4','1',packs);once('go7',kit+T.own.map(Shirt.code),shop);once('go3',best().map(p=>p.k+p.n+p.r+p.c).join(),squad);snap();
-  if(done.go6!==T.sh){done.go6=T.sh;const im=new Image();im.onload=()=>show('go6',arena,im);im.src='data:image/jpeg;base64,'+ARENAPIC[T.sh]}}
+  const at=Team.playAt();if(done.go6!==at){done.go6=at;const im=new Image();im.onload=()=>show('go6',arena,im);im.src='data:image/jpeg;base64,'+ARENAPIC[at]}}
 
 // ---------- Styrningen: visas alltid där det finns plats, annars med en knapp ----------
 const roomy=()=>innerWidth>=700&&innerHeight>=700;let help=false;

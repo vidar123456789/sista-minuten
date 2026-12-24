@@ -114,8 +114,11 @@ function buyPlayer(k){const o=stock()[k];if(!o||o.sold||T.cards.length>=CAP||T.p
 function barter(k,own){const o=stock()[k],b=own.i==null?find(own.id):-1;if(!o||o.sold||(own.i==null?b<0:!own.i!==!o.c.g))return false;const old=own.i==null?T.cards[b]:cardOf(own.i),cost=swapCost(o,old);if(T.pts<cost)return false;T.pts-=cost;T.mk[1]|=1<<k;if(own.i==null)T.cards[b]=o.c;else put(own.i,o.c);changed();return true}
 function sell(id){const k=find(id);if(k<0)return 0;const n=sellPrice(T.cards[k]);T.cards.splice(k,1);T.pts+=n;changed();return n}
 // arenan: nivåerna byggs i ordning, och man kan spela på alla man har byggt
-function build(k){const L=Stadium.LEVELS[k];if(k!==T.ar+1||!L||T.pts<L.price)return false;T.pts-=L.price;T.ar=T.sh=k;changed();return true}
-function ground(k){if(k>T.ar)return;T.sh=k;changed()}
+function build(k){const L=Stadium.LEVELS[k];if(k!==T.ar+1||!L||T.pts<L.price)return false;T.pts-=L.price;T.ar=T.sh=k;store.tryAr=null;save();changed();return true}
+function ground(k){if(k>T.ar)return;T.sh=k;store.tryAr=null;save();changed()}
+// Provspela: man får spela på en arena man inte har byggt. Publikpengarna följer den byggda. Sparas bara på den här enheten.
+const playAt=()=>Stadium.LEVELS[store.tryAr]&&store.tryAr>T.ar?store.tryAr:T.sh;
+function tryOut(k){if(!Stadium.LEVELS[k]||k<=T.ar)return;store.tryAr=k;save()}
 // matchtröjor: man betalar för mönstret, färger och text ingår
 const kitsAll=()=>[...FREE,...T.own],kitNow=()=>FREE[T.kit]||T.own[T.kit-FREE.length]||FREE[0],kitSig=()=>Shirt.code(kitNow());
 const canKit=o=>kitsAll().some(k=>Shirt.code(k)===Shirt.code(o))?'own':T.own.length>=ROOM?'full':T.pts<Shirt.PAT[o.pat].price?'poor':'';
@@ -130,7 +133,7 @@ function sure(b,txt,done){let t=0;b.type='button';b.textContent=txt;b.onclick=()
 // ---------- Utseende i spelet ----------
 const short=()=>(T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'LAG').toUpperCase();
 let worn=[Shirt.code(FREE[0]),'Ståhl/9',KITS[0][0]];
-function apply(){if(MODE!=='arena')Stadium.set(T.sh);$('homeName').textContent=short();$('homeName').style.borderLeftColor=kitNow().shirt;
+function apply(){if(MODE!=='arena')Stadium.set(playAt());$('homeName').textContent=short();$('homeName').style.borderLeftColor=kitNow().shirt;
   adDraw(ads.image.getContext('2d'),2048,64,T.name);ads.needsUpdate=true;
   const sig=[kitSig(),T.names[9]+'/'+T.seed[9],kitNow().shirt];if(worn.join()!==sig.join()){if(worn[2]!==sig[2])fanPaint(sig[2]);worn=sig;const old=P.h.r;P.h=human({...kitNow(),n:'10',name:T.names[9],hd:true,...lookOf(T.seed[9])});P.h.r.visible=old.visible;strip(old)}
   const b=$('go3');b.textContent=`Mitt lag, ${T.pts} p`;$('lvlTip').textContent='Nivå i vänskapsmatch';const n=T.pk.reduce((a,b)=>a+b);$('go4').textContent=n?`Paket (${n})`:'Paket';$('tpack').textContent=n?`Paket (${n})`:'Paket'}
@@ -178,5 +181,5 @@ for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.b
 $('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){if(moving){moving=false;render()}else close()}});
 // byter ut hela laget mot ett från en sparkod. Räknaren höjs, så att kontots sparning följer med
 function restore(v){const r=T.rev;T=norm(v);T.rev=Math.max(r,T.rev);changed()}
-return{plain,norm,restore,save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,target,rateAt,teamRate,trade,shape,el,face,sure,cardOf,value,sellPrice,tradeIn,swapCost,perform,restock,stock,buyPlayer,barter,loss,POS,FORMS,posName,layout:()=>FORMS[T.fo].f,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,real(i)[j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+return{playAt,tryOut,plain,norm,restore,save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,target,rateAt,teamRate,trade,shape,el,face,sure,cardOf,value,sellPrice,tradeIn,swapCost,perform,restock,stock,buyPlayer,barter,loss,POS,FORMS,posName,layout:()=>FORMS[T.fo].f,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,real(i)[j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
 })();
