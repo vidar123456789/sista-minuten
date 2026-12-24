@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 body:not(.touch) .btn{display:none}
 #to{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:#fff;color:#22123a;font-weight:700;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
 #tag{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:#22123ab3;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
+#star{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:var(--hot);color:#22123a;font-weight:700;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
 #team{position:fixed;inset:0;background:#22123a;overflow-y:auto;display:flex;flex-direction:column;padding:10px 14px 14px;gap:10px}
 #team header{display:flex;align-items:center;gap:12px}
 #team button,#team input{font:800 18px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;border:0;border-radius:8px}
@@ -89,7 +90,7 @@ body:not(.touch) .btn{display:none}
 #tpack{min-height:44px;padding:0 16px;background:var(--hot)!important;color:var(--dark)!important}
 #bench{margin-top:12px;display:grid;gap:6px}#bench h3{margin:0;font-size:18px}
 #team .in,#team .sell{min-height:44px;font-size:16px;padding:0 10px;background:#ffffff26}#team .in{background:#fff;color:var(--dark)}.sell.sure{background:#e0263c!important;color:#fff!important}
-.packing #hud,.packing #radar,.packing #pause,.packing #tag,.packing #to,.packing #me,.packing .btn{display:none!important}
+.packing #hud,.packing #radar,.packing #pause,.packing #tag,.packing #star,.packing #to,.packing #me,.packing .btn{display:none!important}
 #pk{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;touch-action:none;text-align:center}
 #pk button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:#ffffff2b;color:#fff;font:800 20px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}
 #pk .in{background:#fff;color:var(--dark)}#pk .main{background:var(--hot);color:var(--dark)}#pk button:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}
@@ -117,7 +118,7 @@ body:not(.touch) .btn{display:none}
 #sumActs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #pkFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 @media(max-height:480px){#pkShop{position:absolute;right:0;top:0;bottom:0;width:54%;margin:0;padding:54px 14px 8px 40px;background:linear-gradient(90deg,#22123a00,#22123af0 22%);display:flex;flex-direction:column;justify-content:center}#pkTxt{margin:6px 0;font-size:17px}#pk #pkTabs button{min-height:44px}#pkOdds div{padding:1px 0}#pkOdds{width:100%}#pkShop small{margin-bottom:5px}#pk #pkBuy{min-height:46px}
-#reels{--h:min(20vw,36vh)}#wHint{top:18%}#wName{bottom:6%;font-size:46px}#pkTip{bottom:14px}#pkSum{padding:6px 60px;gap:8px}.pc{width:158px;gap:4px}.pc small{min-height:0}.card{display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;padding:4px 6px}.card>b{left:7px;top:3px;font-size:24px}.card img{grid-row:1/3}.card p{grid-column:1/3;grid-template-columns:repeat(4,auto);font-size:12px;margin:2px 0 0}.pc div.two{display:flex;gap:4px}.pc .two button{flex:1}}
+#reels{--h:min(20vw,36vh)}#wHint{top:18%}#wName{bottom:6%;font-size:46px}#pkTip{bottom:14px}#pkSum{padding:6px 60px;gap:8px}.pc{width:158px;gap:4px}.pc small{min-height:0}.card{display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;padding:4px 6px}.card>b{left:7px;top:3px;font-size:24px}.card img{grid-row:1/3}.card p{grid-column:1/3;grid-template-columns:repeat(3,auto);font-size:12px;margin:2px 0 0}.pc div.two{display:flex;gap:4px}.pc .two button{flex:1}}
 .pc .two{display:grid;gap:6px}
 #lvlTip{margin-top:12px;font-size:16px;color:#d9cdec}#lvlTip+#lvl{margin-top:4px}
 #league{position:fixed;inset:0;background:#22123a;overflow-y:auto;display:flex;flex-direction:column;padding:10px 14px 16px;gap:12px}
@@ -125,7 +126,7 @@ body:not(.touch) .btn{display:none}
 #league header{display:flex;align-items:center;gap:12px}#lgInfo{font-size:16px;color:#d9cdec;white-space:nowrap}
 #lgSteps{flex:1;display:flex;align-items:flex-end;gap:4px;height:46px}#lgSteps span{flex:1;height:calc(12px + var(--i)*4px);border-radius:4px;background:#ffffff24}#lgSteps .past{background:#ffffff80}
 #lgSteps .on{flex:0 0 auto;height:34px;padding:0 11px;background:#fff;color:var(--dark);font-weight:800;font-size:19px;display:grid;place-items:center;white-space:nowrap}#lgSteps .rise{animation:rise .8s .25s backwards cubic-bezier(.2,1.5,.4,1)}#lgSteps .fall{animation:rise .8s .25s backwards reverse}@keyframes rise{0%{transform:translateY(40px);opacity:0}}
-#lgMain{display:grid;gap:14px;width:100%;max-width:980px;margin:0 auto}#lgCard{text-align:center;background:linear-gradient(160deg,#3f8a45,#286b3a);border-radius:12px;padding:16px 14px}#lgCard p{margin:0;font-size:17px}#lgFoe{margin:2px 0 14px;font-size:32px;line-height:1.05;font-weight:800;text-wrap:balance}#lgCard #lgKey{margin-top:12px;font-size:16px;line-height:1.25;text-wrap:balance}
+#lgMain{display:grid;gap:14px;width:100%;max-width:980px;margin:0 auto}#lgCard{text-align:center;background:linear-gradient(160deg,#3f8a45,#286b3a);border-radius:12px;padding:16px 14px}#lgCard p{margin:0;font-size:17px}#lgStar{margin:-6px 0 14px}#lgStar p::before{content:"Se upp för "}#lgStar b{color:var(--hot)}#lgFoe{margin:2px 0 14px;font-size:32px;line-height:1.05;font-weight:800;text-wrap:balance}#lgCard #lgKey{margin-top:12px;font-size:16px;line-height:1.25;text-wrap:balance}
 #league table{border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums}#league th{font-size:15px;color:#d9cdec;padding:2px 3px}#league abbr{text-decoration:none}#league td{text-align:center;padding:7px 3px;border-top:1px solid #ffffff1f}#league .nm{text-align:left;width:46%}#league td.nm{font-weight:800;font-size:19px}#lgRows canvas{position:static;display:inline-block;width:28px;height:28px;margin:-5px 7px -5px 0;vertical-align:middle;touch-action:auto;pointer-events:none}
 #lgRows .pt{font-weight:800;font-size:20px}#lgRows .me{background:#ffffff26}#lgRows td:first-child{border-left:5px solid #0000}#lgRows .up td:first-child{border-left-color:#4fd66b}#lgRows .down td:first-child{border-left-color:#ff5468}#lgRows .cut td{border-bottom:2px dashed #ffffff73}
 #lgEnd{margin:auto;text-align:center;padding:20px 0}#lgEnd p{margin:0;font-size:22px}#leBig{font-size:clamp(56px,16vw,120px);line-height:.95;font-weight:800;margin:8px 0 14px;animation:slam .45s .3s backwards cubic-bezier(.2,1.5,.4,1)}#lgEnd.good #leBig{color:var(--hot)}#lgEnd.bad #leBig{color:#ff8794}#lgEnd button{margin-top:26px}
@@ -162,7 +163,7 @@ body:not(.touch) .btn{display:none}
   <div id="hint" aria-live="polite"></div>
 </div>
 <button id="mute" aria-pressed="false" aria-label="Stäng av ljudet"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
-<canvas id="radar" hidden></canvas><i id="me" hidden></i><div id="tag" hidden></div><div id="to" hidden></div><button id="pause" aria-label="Pausa" hidden><i></i></button>
+<canvas id="radar" hidden></canvas><i id="me" hidden></i><div id="tag" hidden></div><div id="star" hidden></div><div id="to" hidden></div><button id="pause" aria-label="Pausa" hidden><i></i></button>
 <div id="stick" hidden><i></i></div>
 <button class="btn" id="feint" hidden>Finta</button>
 <button class="btn" id="pass" hidden>Passa</button><button class="btn" id="lift" hidden>Lyft</button>
@@ -190,7 +191,7 @@ body:not(.touch) .btn{display:none}
 <section id="league" aria-label="Ligan" hidden>
   <header><button id="lgBack" type="button">Meny</button><div id="lgSteps"></div><span id="lgInfo"></span></header>
   <div id="lgMain">
-    <div id="lgCard"><p id="lgNext"></p><h2 id="lgFoe"></h2><button id="lgPlay" class="main" type="button"></button><p id="lgKey"></p></div>
+    <div id="lgCard"><p id="lgNext"></p><h2 id="lgFoe"></h2><div id="lgStar"></div><button id="lgPlay" class="main" type="button"></button><p id="lgKey"></p></div>
     <table><thead><tr><th></th><th class="nm">Lag</th><th><abbr title="Spelade">S</abbr></th><th><abbr title="Vunna">V</abbr></th><th><abbr title="Oavgjorda">O</abbr></th><th><abbr title="Förlorade">F</abbr></th><th><abbr title="Målskillnad">+/−</abbr></th><th>P</th></tr></thead><tbody id="lgRows"></tbody></table>
   </div>
   <div id="lgEnd" hidden><p id="leSub"></p><h2 id="leBig"></h2><p id="lePrize"></p><button id="leGo" class="main" type="button"></button></div>

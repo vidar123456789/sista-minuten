@@ -7,9 +7,9 @@ const MAX=10;
 const KITS=[['#ffd21f','#22123a','Gul'],['#e0263c','#ffffff','Röd'],['#1f6fe0','#ffffff','Blå'],['#ffffff','#22123a','Vit'],['#ff7a1a','#22123a','Orange'],['#20242c','#ffffff','Svart']];
 const ROOM=12; // så många egna tröjor får plats
 const FREE=KITS.map(([c,k])=>({pat:0,col:0,shirt:c,c2:k,ink:k,shorts:'#22123a',sock:c,brand:'KAFFE NORR'}));
-const FIELD=[['pace','Fart'],['shot','Skott'],['pass','Passning'],['def','Försvar']],KEEP=[['react','Reflexer'],['reach','Räckvidd'],['pass','Utkast']];
+const FIELD=[['pace','Fart'],['shot','Skott'],['pass','Passning'],['def','Försvar'],['drib','Dribbling']],KEEP=[['react','Reflexer'],['reach','Räckvidd'],['pass','Utkast']];
 // plats: position, sida (-1..1), djup på taktiktavlan (0..1), startnivåer
-const SPOTS=[['Målvakt',0,.1,[3,3,2]],['Vänsterback',-.74,.32,[3,1,2,4]],['Mittback',-.26,.27,[3,1,2,4]],['Mittback',.26,.27,[3,1,2,4]],['Högerback',.74,.32,[3,1,2,4]],['Mittfältare',-.52,.57,[3,2,4,3]],['Mittfältare',0,.52,[3,2,4,3]],['Mittfältare',.52,.57,[3,2,4,3]],['Vänsterytter',-.68,.84,[4,3,3,1]],['Anfallare',0,.89,[4,4,2,1]],['Högerytter',.68,.84,[4,3,3,1]]];
+const SPOTS=[['Målvakt',0,.1,[3,3,2]],['Vänsterback',-.74,.32,[3,1,2,4,3]],['Mittback',-.26,.27,[3,1,2,4,3]],['Mittback',.26,.27,[3,1,2,4,3]],['Högerback',.74,.32,[3,1,2,4,3]],['Mittfältare',-.52,.57,[3,2,4,3,3]],['Mittfältare',0,.52,[3,2,4,3,3]],['Mittfältare',.52,.57,[3,2,4,3,3]],['Vänsterytter',-.68,.84,[4,3,3,1,4]],['Anfallare',0,.89,[4,4,2,1,3]],['Högerytter',.68,.84,[4,3,3,1,4]]];
 const NAMES=['Sund','Ek','Berg','Lind','Nyman','Holm','Falk','Strand','Vik','Ståhl','Dahl'];
 const attrs=i=>i?FIELD:KEEP;
 // Kort från paket. Betyget är 50 + snittnivån * 5.
@@ -17,15 +17,18 @@ const RAR=[{n:'Brons',c:'#c98650',lv:[2.200,3.600],sell:15},{n:'Silver',c:'#c3ce
 // odds per spelare. Sista spelaren i paketet är alltid minst nivå min.
 const PACKS=[{n:'Klubbpaket',price:150,odds:[.62,.28,.085,.013,.002],min:0},{n:'Guldpaket',price:500,odds:[0,.6,.33,.06,.01],min:2},{n:'Stjärnpaket',price:1200,odds:[0,.2,.6,.17,.03],min:3}],SIZE=3,CAP=40;
 const GROUP=['Målvakt','Back','Mittfältare','Anfallare'],groupOf=i=>i===0?0:i<5?1:i<8?2:3;
-const BIAS=[[.3,.3,-.6],[0,-2,-.5,2.500],[0,-.5,1.500,-1],[1,1.500,-.5,-2]];
+const BIAS=[[.3,.3,-.6],[0,-2,-.5,2.500,0],[0,-.5,1.500,-1,.3],[1,1.500,-.5,-2,1]];
 const FOUND='Alvén,Brink,Cortez,Dalgård,Engman,Faro,Granat,Hedlund,Isberg,Jonke,Kovac,Lagos,Marin,Norén,Okafor,Palm,Quist,Rask,Sorel,Tamm,Ulvson,Varga,Wester,Ylander,Zetter,Åkerö,Öberg,Batista,Diarra,Ferro,Gallo,Hansson,Ibarra,Jarl,Keita,Lemos,Mensah,Nilsen,Orban,Petrov,Riviera,Stark,Traoré,Unger,Vidal,Wallin,Moreno,Nyberg,Ross,Sjölin,Tello,Urban,Vesik,Winge,Adeyi,Borg,Conti,Duval,Eklöf,Fontana,Grip,Hjort,Järv,Klint,Lövgren,Mbaye,Nadir,Osei,Pinto,Reuter,Salo,Tour,Viken'.split(',');
 const chances=k=>{const p=PACKS[k],top=p.odds.reduce((a,b,i)=>i<p.min?a:a+b,0);return p.odds.map((q,i)=>1-(1-q)**(SIZE-1)*(1-(i<p.min?0:q/top)))}; // chans till minst en i paketet
 function roll(k,last){const p=PACKS[k],o=p.odds.map((q,i)=>last&&i<p.min?0:q);let x=Math.random()*o.reduce((a,b)=>a+b),r=0;while(r<4&&(x-=o[r])>=0)r++;while(!o[r])r--;return r}
 function make(r){const g=[0,1,1,1,2,2,2,3,3,3][Math.random()*10|0],B=BIAS[g],n=B.length,sum=Math.round(rnd(...RAR[r].lv)*n),lv=B.map(b=>clamp(Math.round(sum/n+b+rnd(-.7,.7)),1,MAX));
   for(let d;d=sum-lv.reduce((a,b)=>a+b);){const j=Math.random()*n|0;lv[j]=clamp(lv[j]+Math.sign(d),1,MAX)}
   return{id:100+Math.floor(Math.random()*1e9),r,g,lv,n:FOUND[Math.random()*FOUND.length|0]}}
-const pack1=c=>[c.id,c.r,c.g,c.lv.join('.'),c.n].join('|');
-function unpack(s){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.').map(Number);if(a.length<5||!BIAS[g]||lv.length!==BIAS[g].length||!lv.every(v=>v>=1&&v<=MAX)||!(+a[0]>=0))return null;return{id:Math.round(+a[0]),r:int(a[1],0,4,0),g,lv:lv.map(Math.round),n:text(a.slice(4).join('|'),12,'Okänd')}}
+// Dribblingen kom till senare. Den sparas för sig (dr), så att lag från äldre versioner går att läsa åt båda hållen.
+// Saknas den blir den snittet av de andra fyra, avrundat uppåt, så att ingen spelares betyg sjunker.
+const mean=a=>Math.ceil(a.slice(0,4).reduce((x,y)=>x+y,0)/4);
+const pack1=c=>[c.id,c.r,c.g,c.lv.slice(0,4).join('.'),c.n].join('|');
+function unpack(s,dr){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.').map(Number);if(g&&lv.length===4)lv.push(int(dr,1,MAX,mean(lv)));if(a.length<5||!BIAS[g]||lv.length!==BIAS[g].length||!lv.every(v=>v>=1&&v<=MAX)||!(+a[0]>=0))return null;return{id:Math.round(+a[0]),r:int(a[1],0,4,0),g,lv:lv.map(Math.round),n:text(a.slice(4).join('|'),12,'Okänd')}}
 
 // ---------- Sparat lag ----------
 const int=(v,a,b,d)=>Number.isFinite(+v)?clamp(Math.round(+v),a,b):d,text=(v,n,d)=>(typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'')||d;
@@ -34,10 +37,10 @@ function league(g){g=g&&typeof g==='object'?g:{};const t=Array.isArray(g.t)&&g.t
 function closet(s){const own=(Array.isArray(s.own)?s.own:[]).map(Shirt.read).filter(Boolean).slice(0,ROOM);return{own,kit:int(s.kit,0,KITS.length-1+own.length,0)}}
 function norm(s){s=s&&typeof s==='object'?s:{};
   return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),...closet(s),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
-    names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>p[3].map((b,j)=>int(s.lv?.['p'+i]?.[j],1,MAX,b))),
-    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map(unpack).filter(Boolean).slice(0,CAP+11)}}
+    names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>{const a=s.lv?.['p'+i],q=p[3].map((b,j)=>int(a?.[j],1,MAX,b));if(i&&a&&!(a[4]>0))q[4]=Math.max(q[4],mean(q));return q}),
+    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map((c,i)=>unpack(c,s.dr?.[i]||NaN)).filter(Boolean).slice(0,CAP+11)}}
 // databasen tar inte listor i listor, så nivåerna sparas som p0..p10
-const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],own:T.own.map(Shirt.code),cards:T.cards.map(pack1),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
+const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],own:T.own.map(Shirt.code),cards:T.cards.map(pack1),dr:T.cards.map(c=>c.lv[4]||0),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
 let T=norm(store.team),doc=null,busy=false,dirty=false,timer=0;
 function keep(){store.team=plain();save()}
 function changed(){T.rev++;keep();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)}
@@ -111,13 +114,13 @@ function render(){
     r.b.textContent=full?'Max':`+1 för ${c} p`;r.b.disabled=full||T.pts<c;r.b.setAttribute('aria-label',full?`${label} är på max`:`Höj ${label} för ${c} poäng`)});
   for(let j=attrs(sel).length;j<rows.length;j++)rows[j].row.hidden=true;
   bench();const cheap=Math.min(...T.lv[sel].filter(l=>l<MAX).map(cost));$('ptip').textContent=T.pts>=cheap||cheap===Infinity?'':`Vinn matcher för att få poäng: ${WIN[0]} på Lätt, ${WIN[1]} på Medel, ${WIN[2]} på Svår.`}
-const LAB=[['Reflex','Räckv','Utkast'],['Fart','Skott','Pass','Försv']],facts=c=>c.lv.map((v,j)=>`${LAB[c.g?1:0][j]} ${v}`);
+const LAB=[['Reflex','Räckv','Utkast'],['Fart','Skott','Pass','Försv','Dribb']],facts=c=>c.lv.map((v,j)=>`${LAB[c.g?1:0][j]} ${v}`);
 function bench(){const g=groupOf(sel),L=T.cards.filter(c=>c.g===g).sort((a,b)=>rateOf(b.lv)-rateOf(a.lv)),box=$('bench');box.textContent='';
   box.append(el('h3','',L.length?`${L.length} på bänken`:'Ingen på bänken för den här platsen'));
   const list=el('div','list');box.append(list);
   for(const c of L){const o=el('div','pc'),d=el('div','card'+(c.r>1?' shine':'')),im=el('img'),p=el('p'),two=el('div','two'),s=el('button','in','Byt in');d.style.setProperty('--r',RAR[c.r].c);face(im,c);facts(c).forEach(x=>p.append(el('span','',x)));d.append(el('b','',rateOf(c.lv)),im,el('strong','',c.n),el('em','',RAR[c.r].n),p);
     s.type='button';s.setAttribute('aria-label',`Byt in ${c.n} mot ${T.names[sel]}`);s.onclick=()=>{if(swap(sel,c.id)){sound('touch');render();apply()}};two.append(s,sellBtn(c,()=>{render();apply()}));o.append(d,two);list.append(o)}}
-const rows=[0,1,2,3].map(j=>{const row=el('div','attr'),name=el('span'),bar=el('div','bar'),b=el('button','up');bar.setAttribute('role','img');for(let i=0;i<MAX;i++)bar.append(el('i'));b.type='button';row.append(name,bar,b);$('attrs').append(row);
+const rows=[0,1,2,3,4].map(j=>{const row=el('div','attr'),name=el('span'),bar=el('div','bar'),b=el('button','up');bar.setAttribute('role','img');for(let i=0;i<MAX;i++)bar.append(el('i'));b.type='button';row.append(name,bar,b);$('attrs').append(row);
   b.onclick=()=>{const l=T.lv[sel][j],c=cost(l);if(l>=MAX||T.pts<c)return;T.pts-=c;T.lv[sel][j]++;changed();sound('touch');render();apply()};return{row,name,bar,b}});
 function open(done){back=done;render();$('panel').hidden=true;$('team').hidden=false;$('team').scrollTop=0}
 function close(){document.activeElement?.blur?.();$('team').hidden=true;apply();$('panel').hidden=false;const b=back;back=null;b?.()}

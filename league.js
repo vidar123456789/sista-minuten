@@ -33,9 +33,9 @@ function settle(){ // säsongen är slut: priser och ny division
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function ladder(dv,from){const L=$('lgSteps');L.textContent='';DIV.forEach((n,i)=>{const s=el('span',i===dv?'on':i<dv?'past':'',i===dv?n:'');if(i===dv&&from!=null&&from!==dv)s.classList.add(dv>from?'rise':'fall');s.style.setProperty('--i',i);s.title=n;L.append(s)})}
 function render(){const g=D().lg,done=g.rd>=ROUNDS,T=table(),B=$('lgRows');ladder(g.dv);$('lgInfo').textContent=`Säsong ${g.sn}`+(g.ti?`, ${g.ti} ${g.ti>1?'titlar':'titel'}`:'');
-  const pos=T.findIndex(r=>!r.i)+1,top=g.dv===DIV.length-1;
+  const pos=T.findIndex(r=>!r.i)+1,top=g.dv===DIV.length-1;$('lgStar').textContent='';
   if(done){$('lgNext').textContent='Säsongen är färdigspelad';$('lgFoe').textContent=`Du slutade ${pos}:a`.replace(/([3-8]):a/,'$1:e');$('lgPlay').textContent='Se vad du vann'}
-  else{const f=fixture();$('lgNext').textContent=`Omgång ${g.rd+1} av ${ROUNDS}`;$('lgFoe').textContent=`${D().name} mot ${f.club.n}`;$('lgPlay').textContent='Spela matchen'}
+  else{const f=fixture();$('lgNext').textContent=`Omgång ${g.rd+1} av ${ROUNDS}`;$('lgFoe').textContent=`${D().name} mot ${f.club.n}`;$('lgPlay').textContent='Spela matchen';for(const s of Match.starsOf(f.club.id)){const p=el('p','',s.what);p.prepend(el('b','',s.name),', ');$('lgStar').append(p)}}
   B.textContent='';T.forEach((r,k)=>{const t=el('tr',(r.i?'':'me ')+(k<UP?'up ':k>=N-DOWN&&g.dv?'down ':'')+(k===UP-1||k===N-DOWN-1&&g.dv?'cut':'')),dot=el('canvas'),n=el('td','nm'),q=r.i&&club(g.dv,r.i);dot.width=dot.height=72;Shirt.icon(dot,r.i?{pat:q.pat,col:q.col,shirt:q.c,c2:q.c2,ink:q.ink}:Team.suit(),true);n.append(dot,name(r.i));const gd=r.f-r.a;t.append(el('td','',k+1),n,el('td','',r.n),el('td','',r.w),el('td','',r.d),el('td','',r.l),el('td','',gd>0?'+'+gd:String(gd).replace('-','−')),el('td','pt',r.p));B.append(t)});
   $('lgKey').textContent=(top?'Vinn ligan för ett Stjärnpaket.':`De två översta går upp till ${DIV[g.dv+1]}.`)+(g.dv?` De två sista åker ner till ${DIV[g.dv-1]}.`:'')}
 function open(){document.activeElement?.blur?.();render();$('lgEnd').hidden=true;$('lgMain').hidden=false;$('panel').hidden=true;$('league').hidden=false;$('league').scrollTop=0}
