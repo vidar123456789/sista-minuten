@@ -40,7 +40,9 @@ const STAR=[{k:'pace',k2:'drib',n:'snabb ytter',at:[8,10]},{k:'shot',k2:'pace',n
 function starsOf(id,level=0){const dv=id?(id-1)/7|0:0,top=id?5+dv:[5,6,8][Math.round(level)],a=id?(id*5+dv)%6:2,list=dv>1?[a,(a+2+id%3)%6]:[a],used=[];
   return list.map(j=>{const s=STAR[j],i=s.at.map((_,q)=>s.at[(q+id)%s.at.length]).find(i=>!used.includes(i));used.push(i);return{i,what:s.n,name:foeName(i,id),a:{[s.k]:top,[s.k2]:top-2}}})}
 // de andra är lite olika efter plats: backar försvarar, mittfältare passar, yttrar springer. Farten jämnar ut sig i laget.
-function foeSkills(){const st=starsOf(M.foe.id,M.level);for(const p of teams[1]){const i=p.i,s=st.find(s=>s.i===i);p.star=s||null;p.a=i?{pace:3+[0,1,-1][(i+M.foe.id)%3],...(i<5?{def:4,shot:2}:i<8?{pass:4}:i===9?{shot:4,def:2}:{drib:4,def:2}),...s?.a}:{...s?.a}}}
+// hela laget blir bättre för varje division, från Division 4 till Elitligan. Farten ökar lite mindre än resten.
+const TOUGH=[0,.6,1.200,1.500,1.700];
+function foeSkills(){const up=M.foe.id?TOUGH[(M.foe.id-1)/7|0]:0,st=starsOf(M.foe.id,M.level);for(const p of teams[1]){const i=p.i,s=st.find(s=>s.i===i);p.star=s||null;const a=i?{pace:3+[0,1,-1][(i+M.foe.id)%3]-up*.4,shot:3,pass:3,def:3,drib:3,...(i<5?{def:4,shot:2}:i<8?{pass:4}:i===9?{shot:4,def:2}:{drib:4,def:2})}:{react:3,reach:3};for(const k in a)a[k]=Math.max(a[k]+up,s?.a[k]||0);p.a=a}}
 const RIVALS=['Moreau','Costa','Lund','Novak','Brandt','Silva','Okoro','Wolf','Rossi','Kane','Haas'];
 const skins=['#f2c39b','#c98a5e','#8a5636','#ffdcbc'],hairs=['#1b1326','#7a4a22','#d9a441','#5a2d14','#1b1326'],sign=i=>Team.kitId()+Team.names(i)+'/'+Team.look(i).seed;
 const foeName=(i,id=M.foe.id)=>id?Team.FOUND[(id*13+i*5)%Team.FOUND.length]:RIVALS[i],foeSign=()=>M.foe.id+Shirt.code(M.foe.kit),foeKeeper=()=>['#ff6a2b','#4fd66b','#ff5fa8','#ffd21f'].find(k=>Shirt.main(M.foe.kit).every(q=>Shirt.near(k,q)>.5))||'#4fd66b';
