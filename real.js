@@ -65,19 +65,18 @@ const REAL=(()=>{
     for(const n of['normal','uv','skinIndex','skinWeight'])G.setAttribute(n,g.attributes[n]);G.setAttribute('position',A(P,3));G.setIndex(g.index);g.groups.forEach(q=>G.addGroup(q.start,q.count,q.materialIndex));G.boundingSphere=g.boundingSphere;G.userData.keep=true;return G});
   const BOOTS=['#ffffff','#2b2f3a','#ff5a36','#1fd1c0','#e8f04a'];
   // Matchstället målas ovanpå figurens egna kläder. Måtten är i 823-delar av bilden.
-  const kit=(o,S)=>tex(S,S,x=>{x.imageSmoothingQuality='high';x.drawImage(pic.body,0,0,S,S);x.scale(S/823,S/823);const box=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},mul=f=>{x.globalCompositeOperation='multiply';f();x.globalCompositeOperation='source-over'},ink=o.ink,sh=o.shirt,sk=o.shorts,edge=League_near(sk,sh)<.2?ink:sh,boot=BOOTS[o.seed%5];
+  let q3i=0; // halsen i en v-ringning: samma ton som figurens armar
+  const kit=(o,S)=>tex(S,S,x=>{x.imageSmoothingQuality='high';x.drawImage(pic.body,0,0,S,S);x.scale(S/823,S/823);const box=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},mul=f=>{x.globalCompositeOperation='multiply';f();x.globalCompositeOperation='source-over'},ink=o.ink,sh=o.shirt,sk=o.shorts,edge=Shirt.near(sk,sh)<.2?ink:sh,boot=BOOTS[o.seed%5];
     for(const s of[0,1]){x.save();if(s){x.translate(823,0);x.scale(-1,1)}
       if(o.look)mul(()=>{const c=skinOf(LOOK[o.look]);box(0,171,236,91,c);box(0,500,222,205,c);box(0,705,182,118,c)});
       if(boot!=='#ffffff')mul(()=>box(182,705,150,118,boot));
       box(0,0,236,171,sk);box(236,0,26,250,sk);box(104,0,15,171,edge);box(0,161,236,5,edge);          // byxben med sidrand
-      box(262,40,26,215,sh);box(214,245,116,256,sh);if(!o.glove)box(214,245,14,256,ink);              // tröjans sidor, ärm och mudd
       if(o.glove){box(0,500,222,205,sh);box(0,690,222,18,'#20242c');box(0,708,182,115,'#eef1f4');box(0,745,182,8,'#ff5a36')} // målvakt: långärmat och handskar
       mul(()=>box(0,262,212,152,o.sock));x.restore()}
-    box(288,82,246,590,sh);x.strokeStyle=ink;x.lineWidth=9;x.beginPath();x.ellipse(411,393,37,24,0,0,7);x.stroke();
-    x.textAlign='center';x.textBaseline='middle';const put=(t,X,Y,z,m)=>{x.font=`800 ${z}px "Saira Condensed","Arial Narrow",Arial,sans-serif`;x.fillText(t,X,Y,m)};x.fillStyle=ink;
-    put(o.brand||(o.team?'SOLKRAFT':'KAFFE NORR'),411,535,34,150);put(o.n,367,489,24,40);x.beginPath();x.arc(455,489,11,0,7);x.fill();x.fillStyle=sh;x.beginPath();x.arc(455,489,6,0,7);x.fill();x.fillStyle=ink;
+    Shirt.paint(x,o,skinOf(LOOK[o.look]).replace(/\d+/g,v=>v*[.74,.55,.45][q3i++%3]|0));const rim=Shirt.rim(o);
+    x.textAlign='center';x.textBaseline='middle';const put=(t,X,Y,z,m)=>{x.font=`800 ${z}px "Saira Condensed","Arial Narrow",Arial,sans-serif`;if(rim){x.strokeStyle=rim;x.lineWidth=z*.13+3;x.lineJoin='round';x.strokeText(t,X,Y,m)}x.fillText(t,X,Y,m)};x.fillStyle=ink;
+    put(o.brand||(o.team?'SOLKRAFT':'KAFFE NORR'),411,535,34,134);put(o.n,367,489,24,40);x.beginPath();x.arc(455,489,11,0,7);x.fill();x.fillStyle=sh;x.beginPath();x.arc(455,489,6,0,7);x.fill();x.fillStyle=ink;
     x.save();x.translate(411,300);x.rotate(Math.PI);put(o.name.toUpperCase(),0,0,30,150);put(o.n,0,84,128,150);x.restore()});
-  const League_near=(a,b)=>{const p=new THREE.Color(a),q=new THREE.Color(b);return Math.hypot(p.r-q.r,p.g-q.g,p.b-q.b)};
 
   // ---------- Lederna som spelet styr ----------
   // Spelet vrider på osynliga leder. Rör det dem inte efter pose() används inspelad rörelse, annars följer kroppen lederna.
@@ -111,12 +110,13 @@ const REAL=(()=>{
         const w=h.w[J[0]];if(!w)continue;q1.copy(h.J[J[0]].quaternion);if(J[1]>=0){q2.copy(WQ[J[1]]).multiply(q3.copy(base(J[1])).invert());q1.premultiply(q2)}q1.multiply(base(i));W.slerp(q1,w*w*(3-2*w));q.copy(WQ[p]).invert().multiply(W)}}}
 
   function make(o){
-    const seed=o.seed??made++,L=lookOf(seed);o={name:'',shorts:'#22123a',sock:o.shirt,ink:'#fff',n:'',...o,...L};
+    const seed=o.seed??made++,L=lookOf(seed);o={name:'',shorts:'#22123a',sock:o.shirt,ink:'#ffffff',n:'',pat:0,col:0,...o,...L};o.c2=o.c2||o.ink;
     const r=new THREE.Group(),B=rig();r.add(B[0]);r.updateMatrixWorld(true);r.rotation.order='YXZ';let K=o.hd?1024:512;
     const mat=(k,s)=>lit({roughness:k,normalScale:new THREE.Vector2(s,s),skinning:true}),ms=[mat(.78,2),mat(.82,1.1)],m=new THREE.SkinnedMesh(shape(o.form,LOOK[o.look].p),ms);m.castShadow=m.receiveShadow=true;r.add(m);m.bind(new THREE.Skeleton(B),new THREE.Matrix4());
     const J=(x,y,z,p)=>{const a=new THREE.Object3D();a.position.set(x,y,z);p.add(a);return a},hip=J(0,HIP,0,r),hd=J(0,NECK-HIP,0,hip),legs=[-1,1].map(s=>{const u=J(s*LEG[0],LEG[1],0,r);return[u,J(0,-SHIN,0,u)]}),arms=[-1,1].map(s=>{const u=J(s*SHO[0],SHO[1]-HIP,0,hip);return[u,J(0,-ARM,0,u)]});
     const h={r,hip,head:hd,legs,arms,B,ph:Math.random()*6,J:[hip,hd,...legs.flat(),...arms.flat()],was:new Float32Array(31),w:new Float32Array(11),v:0,sp:0,dt:0,cy:Math.random(),idle:Math.random()*8,off:seed%7,one:0,t:0,joy:0,mask:0,last:0,s1:new THREE.Vector3(),s2:new THREE.Vector3(),tone:o.tone};
     const paint=()=>{if(!ok)return;ms[0].map?.dispose();ms[0].map=kit(o,K);ms[0].normalMap=flat('bodyN');ms[1].map=head(o.look,K);ms[1].normalMap=flat('headN'+(LOOK[o.look].p||''));ms.forEach(q=>q.needsUpdate=true)};
+    h.dress=n=>{Object.assign(o,n);paint()}; // byt kläder på samma figur
     h.sharpen=()=>{if(K<1024){K=1024;paint()}};
     // skott och passning: börjar strax innan foten når bollen
     h.strike=hard=>{h.one=hard?1:2;h.from=h.t=hard?.6:.42;h.to=hard?1.15:.8};h.from=h.to=0;

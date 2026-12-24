@@ -5,6 +5,8 @@ const WIN=[100,200,350],DRAW=[30,60,100]; // poäng på Lätt, Medel, Svår
 const cost=l=>l*20;                       // pris för att gå från nivå l till l+1
 const MAX=10;
 const KITS=[['#ffd21f','#22123a','Gul'],['#e0263c','#ffffff','Röd'],['#1f6fe0','#ffffff','Blå'],['#ffffff','#22123a','Vit'],['#ff7a1a','#22123a','Orange'],['#20242c','#ffffff','Svart']];
+const ROOM=12; // så många egna tröjor får plats
+const FREE=KITS.map(([c,k])=>({pat:0,col:0,shirt:c,c2:k,ink:k,shorts:'#22123a',sock:c,brand:'KAFFE NORR'}));
 const FIELD=[['pace','Fart'],['shot','Skott'],['pass','Passning'],['def','Försvar']],KEEP=[['react','Reflexer'],['reach','Räckvidd'],['pass','Utkast']];
 // plats: position, sida (-1..1), djup på taktiktavlan (0..1), startnivåer
 const SPOTS=[['Målvakt',0,.1,[3,3,2]],['Vänsterback',-.74,.32,[3,1,2,4]],['Mittback',-.26,.27,[3,1,2,4]],['Mittback',.26,.27,[3,1,2,4]],['Högerback',.74,.32,[3,1,2,4]],['Mittfältare',-.52,.57,[3,2,4,3]],['Mittfältare',0,.52,[3,2,4,3]],['Mittfältare',.52,.57,[3,2,4,3]],['Vänsterytter',-.68,.84,[4,3,3,1]],['Anfallare',0,.89,[4,4,2,1]],['Högerytter',.68,.84,[4,3,3,1]]];
@@ -28,12 +30,14 @@ function unpack(s){const a=String(s).split('|'),g=+a[2],lv=(a[3]||'').split('.')
 // ---------- Sparat lag ----------
 const int=(v,a,b,d)=>Number.isFinite(+v)?clamp(Math.round(+v),a,b):d,text=(v,n,d)=>(typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'')||d;
 function league(g){g=g&&typeof g==='object'?g:{};const t=Array.isArray(g.t)&&g.t.length===8&&g.t.every(r=>/^\d+(\.\d+){4}$/.test(r))?[...g.t]:null;return{dv:int(g.dv,0,4,0),sn:int(g.sn,1,1e6,1),rd:t?int(g.rd,0,7,0):0,t:t||Array(8).fill('0.0.0.0.0'),hi:int(g.hi,0,4,0),ti:int(g.ti,0,1e6,0)}}
+// köpta tröjor sparas efter de sex som alla har. kit pekar ut den som används
+function closet(s){const own=(Array.isArray(s.own)?s.own:[]).map(Shirt.read).filter(Boolean).slice(0,ROOM);return{own,kit:int(s.kit,0,KITS.length-1+own.length,0)}}
 function norm(s){s=s&&typeof s==='object'?s:{};
-  return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),kit:int(s.kit,0,KITS.length-1,0),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
+  return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),...closet(s),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
     names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>p[3].map((b,j)=>int(s.lv?.['p'+i]?.[j],1,MAX,b))),
     rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map(unpack).filter(Boolean).slice(0,CAP+11)}}
 // databasen tar inte listor i listor, så nivåerna sparas som p0..p10
-const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],cards:T.cards.map(pack1),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
+const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],own:T.own.map(Shirt.code),cards:T.cards.map(pack1),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
 let T=norm(store.team),doc=null,busy=false,dirty=false,timer=0;
 function keep(){store.team=plain();save()}
 function changed(){T.rev++;keep();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)}
@@ -64,15 +68,22 @@ function sell(id){const k=find(id);if(k<0)return 0;const n=RAR[T.cards[k].r].sel
 // arenan: nivåerna byggs i ordning, och man kan spela på alla man har byggt
 function build(k){const L=Stadium.LEVELS[k];if(k!==T.ar+1||!L||T.pts<L.price)return false;T.pts-=L.price;T.ar=T.sh=k;changed();return true}
 function ground(k){if(k>T.ar)return;T.sh=k;changed()}
+// matchtröjor: man betalar för mönstret, färger och text ingår
+const kitsAll=()=>[...FREE,...T.own],kitNow=()=>FREE[T.kit]||T.own[T.kit-FREE.length]||FREE[0],kitSig=()=>Shirt.code(kitNow());
+const canKit=o=>kitsAll().some(k=>Shirt.code(k)===Shirt.code(o))?'own':T.own.length>=ROOM?'full':T.pts<Shirt.PAT[o.pat].price?'poor':'';
+function buyKit(o){if(canKit(o))return false;T.pts-=Shirt.PAT[o.pat].price;T.own.push({...o});T.kit=FREE.length+T.own.length-1;changed();return true}
+function useKit(i){if(!kitsAll()[i])return false;T.kit=i;changed();return true}
+function dropKit(i){const j=i-FREE.length;if(!T.own[j])return;T.own.splice(j,1);if(T.kit===i)T.kit=0;else if(T.kit>i)T.kit--;changed()}
+const mainly=()=>{const k=kitNow();return[1,2,3,4,6].includes(k.pat)?[k.shirt,k.c2]:[k.shirt]},keeper=()=>['#23c4b4','#ff5fa8','#b6f23c'].find(c=>kitNow().shirt&&mainly().every(k=>Shirt.near(c,k)>.45))||'#ff7a1a';
 // två tryck för att sälja, så att ingen stjärna försvinner av misstag
 function sellBtn(c,done){const b=el('button','sell'),txt=`Sälj ${RAR[c.r].sell} p`;let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);if(sell(c.id)){sound('coin');done()}};return b}
 
 // ---------- Utseende i spelet ----------
 const short=()=>(T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'LAG').toUpperCase();
-let worn='0Ståhl/9';
-function apply(){if(MODE!=='arena')Stadium.set(T.sh);$('homeName').textContent=short();$('homeName').style.borderLeftColor=KITS[T.kit][0];
+let worn=[Shirt.code(FREE[0]),'Ståhl/9',KITS[0][0]];
+function apply(){if(MODE!=='arena')Stadium.set(T.sh);$('homeName').textContent=short();$('homeName').style.borderLeftColor=kitNow().shirt;
   adDraw(ads.image.getContext('2d'),2048,64,T.name);ads.needsUpdate=true;
-  const sig=T.kit+T.names[9]+'/'+T.seed[9];if(worn!==sig){if(worn[0]!==sig[0])fanPaint(KITS[T.kit][0]);worn=sig;const old=P.h.r;P.h=human({shirt:KITS[T.kit][0],shorts:'#22123a',sock:KITS[T.kit][0],ink:KITS[T.kit][1],n:'10',name:T.names[9],hd:true,...lookOf(T.seed[9])});P.h.r.visible=old.visible;strip(old)}
+  const sig=[kitSig(),T.names[9]+'/'+T.seed[9],kitNow().shirt];if(worn.join()!==sig.join()){if(worn[2]!==sig[2])fanPaint(sig[2]);worn=sig;const old=P.h.r;P.h=human({...kitNow(),n:'10',name:T.names[9],hd:true,...lookOf(T.seed[9])});P.h.r.visible=old.visible;strip(old)}
   const b=$('go3');b.textContent=`Mitt lag, ${T.pts} p`;$('lvlTip').textContent='Nivå i vänskapsmatch';const n=T.pk.reduce((a,b)=>a+b);$('go4').textContent=n?`Paket (${n})`:'Paket';$('tpack').textContent=n?`Paket (${n})`:'Paket'}
 function strip(r){scene.remove(r);const i=bodies.indexOf(r);if(i>=0)bodies.splice(i,1);r.traverse(o=>{if(o.isMesh){if(!o.geometry.userData.keep)o.geometry.dispose();o.skeleton?.dispose();for(const m of[].concat(o.material)){if(m.map&&!m.map.keep)m.map.dispose();m.dispose()}}});if(r.userData.h)r.userData.h.gone=true}
 
@@ -83,19 +94,18 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const DEEP=[.1,.35,.32,.32,.35,.61,.58,.61,.86,.885,.86]; // kortens höjd på tavlan
 // Porträtten ritas ett i taget och sparas, så att skärmen aldrig hackar.
 const pics=new Map();let drawing=false;
-function face(im,c){const k=[c.id,c.g===0,c.no||'',T.kit].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
+function face(im,c){const k=[c.id,c.g===0,c.no||'',kitSig()].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
 async function nextFace(){try{await document.fonts?.load('800 29px "Saira Condensed"');await PIC.ready}catch{}
   const im=$('team').hidden?null:$('team').querySelector('img[data-k]:not([src])');if(!im){drawing=false;return}const k=im.dataset.k;if(pics.size>150)pics.delete(pics.keys().next().value);pics.set(k,Pack.portrait(im.who));
   $('team').querySelectorAll('img[data-k]').forEach(o=>{if(o.dataset.k===k)o.src=pics.get(k)});setTimeout(nextFace,50)}
 const mine=i=>({id:T.seed[i],r:T.rar[i],g:groupOf(i),lv:T.lv[i],n:T.names[i],no:i+1});
 const spots=SPOTS.map((s,i)=>{const b=el('button','spot');b.type='button';b.style.left=50+s[1]*50*.86+'%';b.style.top=(1-DEEP[i])*100+'%';b.append(el('b'),el('img'),el('span'));b.onclick=()=>{sel=i;render()};$('pitch').append(b);return b});
-const kits=KITS.map((k,i)=>{const b=el('button','kit');b.type='button';b.style.background=k[0];b.setAttribute('aria-label',k[2]+' tröja');b.onclick=()=>{T.kit=i;changed();apply();render()};$('kits').append(b);return b});
+$('tkit').onclick=()=>{const b=back;back=null;document.activeElement?.blur?.();$('team').hidden=true;Wardrobe.open(()=>open(b))};
 function render(){
-  const kit=KITS[T.kit];$('team').style.setProperty('--kit',kit[0]);$('team').style.setProperty('--kitInk',kit[1]);
+  const kit=kitNow();$('team').style.setProperty('--kit',kit.shirt);$('team').style.setProperty('--kitInk',kit.ink);Shirt.icon($('tkitPic'),kit);
   if(document.activeElement!==$('tname'))$('tname').value=T.name;$('tpts').textContent=T.pts;
   $('trec').textContent=`${T.w} segrar, ${T.d} oavgjorda, ${T.l} förluster`;
   spots.forEach((b,i)=>{b.firstChild.textContent=rating(i);b.lastChild.textContent=T.names[i];b.style.setProperty('--r',RAR[T.rar[i]].c);face(b.children[1],mine(i));b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-label',`${T.names[i]}, ${SPOTS[i][0]}, betyg ${rating(i)}`)});
-  kits.forEach((b,i)=>b.setAttribute('aria-pressed',i===T.kit));
   if(document.activeElement!==$('pname'))$('pname').value=T.names[sel];$('ppos').textContent=`${SPOTS[sel][0]}, nummer ${sel+1}`;$('prate').textContent=rating(sel);$('pbig').style.setProperty('--r',RAR[T.rar[sel]].c);$('pbig').classList.toggle('shine',T.rar[sel]>1);$('pbn').textContent=T.names[sel];$('pbr').textContent=RAR[T.rar[sel]].n;face($('pface'),mine(sel));
   attrs(sel).forEach(([,label],j)=>{const r=rows[j],l=T.lv[sel][j],full=l>=MAX,c=cost(l);r.row.hidden=false;r.name.textContent=label;r.bar.setAttribute('aria-label',`${label} ${l} av ${MAX}`);[...r.bar.children].forEach((p,n)=>p.className=n<l?'on':'');
     r.b.textContent=full?'Max':`+1 för ${c} p`;r.b.disabled=full||T.pts<c;r.b.setAttribute('aria-label',full?`${label} är på max`:`Höj ${label} för ${c} poäng`)});
@@ -116,5 +126,5 @@ $('tname').oninput=()=>{T.name=text($('tname').value,16,'Norrvik');changed()};$(
 $('pname').oninput=()=>{T.names[sel]=text($('pname').value,12,NAMES[sel]);changed();render()};$('pname').onblur=render;
 for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
-return{save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>KITS[T.kit],kitId:()=>T.kit,skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+return{save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
 })();
