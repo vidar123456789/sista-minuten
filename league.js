@@ -13,6 +13,9 @@ const D=()=>Team.data,near=(a,b)=>{const x=new THREE.Color(a),y=new THREE.Color(
 const PATS=[[0,2,1,3,0,4,5],[2,5,1,6,3,7,4],[3,6,2,7,5,4,8],[1,9,5,7,6,3,7],[2,9,8,3,11,5,10]],SECOND=['#ffffff','#22123a','#ffd21f','#0f2a5c','#ffffff','#22123a'];
 const OWN={Skogshall:['#12834a','#c9a24a'],Stormby:['#6ec3f4','#22123a'],Isdala:['#ffffff','#1f6fe0'],'Åskholm':['#ffd21f','#22123a'],Drakfors:['#8a1538','#ff7a1a'],Guldhamn:['#c9a24a','#ffffff'],'Stjärnby':['#1f6fe0','#ff5fa8'],Kronstaden:['#8a4bf0','#ffd21f']};
 function look(id,c0){const dv=(id-1)/7|0,i=(id-1)%7,[c,q]=OWN[CLUBS[dv][i]]||[c0],pat=PATS[dv][i],c2=q||[0,1,2,3,4,5].map(k=>SECOND[(k+id)%6]).find(k=>Shirt.near(k,c)>.65);return{c,c2,pat,col:id%2,ink:Shirt.inkFor(c,Shirt.main({pat,shirt:c,c2}).at(-1))}}
+// målvaktens färg i en annan klubb, och vad en spelare därifrån har på sig hemma (visas på marknaden)
+const keeperOf=kit=>['#ff6a2b','#4fd66b','#ff5fa8','#ffd21f'].find(k=>Shirt.main(kit).every(q=>Shirt.near(k,q)>.5))||'#4fd66b';
+function wear(c,gk){const kit=strip(c,[]),k=keeperOf(kit);return{key:c.id,...(gk?{shirt:k,shorts:'#22123a',sock:k,ink:Shirt.inkFor(k)}:kit)}}
 const strip=(c,own)=>Shirt.away({pat:c.pat,col:c.col,shirt:c.c,c2:c.c2,brand:c.n.toUpperCase()},own);
 function club(dv,i){const id=1+dv*7+i-1,c=COLORS[(id*3+dv)%COLORS.length];return{id,n:CLUBS[dv][i-1],c,...look(id,c)}}
 const name=i=>i?CLUBS[D().lg.dv][i-1]:D().name,rows=()=>D().lg.t.map((s,i)=>{const[w,d,l,f,a]=s.split('.').map(Number);return{i,w,d,l,f,a,p:w*3+d,n:w+d+l}});
@@ -46,5 +49,5 @@ function ceremony(r){const up=r.to>r.old,down=r.to<r.old,champ=r.pos===1;$('lgMa
   $('lePrize').textContent=(r.pts?`+${r.pts} poäng`:'Inga prispengar')+(r.pack>=0?` och ett ${Team.PACKS[r.pack].n}`:'');$('leGo').textContent=`Starta säsongen i ${DIV[r.to]}`;sound(up||champ?'win3':down?'groan':'win0');if(up||champ)sound('goal')}
 $('lgBack').onclick=close;$('lgPlay').onclick=play;$('leGo').onclick=open;$('go5').onclick=()=>{$('go5').blur();Match.enter()};
 $('league').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
-return{strip,club,open,close,finish,fixture,settle,table,pairs,play,ceremony,DIV,label:()=>DIV[D().lg.dv],near}
+return{strip,keeperOf,wear,club,open,close,finish,fixture,settle,table,pairs,play,ceremony,DIV,label:()=>DIV[D().lg.dv],near}
 })();

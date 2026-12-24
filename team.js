@@ -107,7 +107,7 @@ function restock(){T.mk=[1+Math.floor(Math.random()*2e9),0];changed()}
 // Utbudet räknas fram ur ett sparat frö, så att det är likadant varje gång man öppnar marknaden mellan två matcher.
 let shelf={};function stock(){const key=T.mk[0]+'/'+T.lg.dv;if(shelf.key!==key){const R=Math.random;let q=T.mk[0]>>>0;Math.random=()=>{q=q+0x6D2B79F5>>>0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
     try{const seen=[...T.names,...T.cards.map(c=>c.n)],list=[3,1,2,0,3,1,2,3,1,2].map((g,k)=>{let x=Math.random(),r=0;const odds=BUYODDS[T.lg.dv];while(r<4&&(x-=odds[r])>=0)r++;const c=make(r,g);c.n=FOUND[(FOUND.indexOf(c.n)+k*7)%FOUND.length];c.f=Math.random()<.5?0:Math.round(rnd(5,45));
-      const dv=clamp(T.lg.dv+(Math.random()*3|0)-1,0,4),club=League.club(dv,1+(Math.random()*7|0)).n;return{k,c,club,price:five(value(c)*rnd(.95,1.15))}});
+      const dv=clamp(T.lg.dv+(Math.random()*3|0)-1,0,4),from=League.club(dv,1+(Math.random()*7|0));return{k,c,club:from.n,wear:League.wear(from,g===0),price:five(value(c)*rnd(.95,1.15))}});
       const used=new Set();for(const o of list){while(used.has(o.c.n))o.c.n=FOUND[(FOUND.indexOf(o.c.n)+1)%FOUND.length];used.add(o.c.n)}shelf={key,list}}finally{Math.random=R}}
   return shelf.list.map(o=>({...o,c:{...o.c,lv:[...o.c.lv]},sold:!!(T.mk[1]>>o.k&1)}))}
 function buyPlayer(k){const o=stock()[k];if(!o||o.sold||T.cards.length>=CAP||T.pts<o.price)return false;T.pts-=o.price;T.mk[1]|=1<<k;T.cards.push(o.c);changed();return true}
@@ -142,7 +142,7 @@ let moving=false;const real=i=>worth(T.lv[i],T.po[i],i),rating=i=>rateOf(real(i)
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Porträtten ritas ett i taget och sparas, så att skärmen aldrig hackar.
 const pics=new Map();let drawing=false;
-function face(im,c){const k=[c.id,c.g===0,c.no||'',kitSig()].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
+function face(im,c){const k=[c.id,c.g===0,c.no||'',c.wear?'klubb'+c.wear.key:kitSig()].join();im.alt='';im.dataset.k=k;im.who=c;if(pics.has(k)){if(im.src!==pics.get(k))im.src=pics.get(k)}else{im.removeAttribute('src');if(!drawing){drawing=true;setTimeout(nextFace,30)}}}
 async function nextFace(){try{await document.fonts?.load('800 29px "Saira Condensed"');await PIC.ready}catch{}
   const root=['team','mk'].map(i=>$(i)).find(e=>!e.hidden),im=root?.querySelector('img[data-k]:not([src])');if(!im){drawing=false;return}const k=im.dataset.k;if(pics.size>150)pics.delete(pics.keys().next().value);pics.set(k,Pack.portrait(im.who));
   root.querySelectorAll('img[data-k]').forEach(o=>{if(o.dataset.k===k)o.src=pics.get(k)});setTimeout(nextFace,50)}
