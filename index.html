@@ -130,6 +130,12 @@ body:not(.touch) .btn{display:none}
 #lgRows .pt{font-weight:800;font-size:20px}#lgRows .me{background:#ffffff26}#lgRows td:first-child{border-left:5px solid #0000}#lgRows .up td:first-child{border-left-color:#4fd66b}#lgRows .down td:first-child{border-left-color:#ff5468}#lgRows .cut td{border-bottom:2px dashed #ffffff73}
 #lgEnd{margin:auto;text-align:center;padding:20px 0}#lgEnd p{margin:0;font-size:22px}#leBig{font-size:clamp(56px,16vw,120px);line-height:.95;font-weight:800;margin:8px 0 14px;animation:slam .45s .3s backwards cubic-bezier(.2,1.5,.4,1)}#lgEnd.good #leBig{color:var(--hot)}#lgEnd.bad #leBig{color:#ff8794}#lgEnd button{margin-top:26px}
 @media(min-width:700px){#lgMain{grid-template-columns:2fr 3fr;align-items:start}}@media(max-height:480px){#league{gap:6px;padding-top:6px}#league td{padding:3px}#league table{font-size:16px}#league td.nm,#lgRows .pt{font-size:16px}#lgCard{padding:10px}#lgFoe{font-size:25px;margin-bottom:8px}#lvlTip{display:none}#league .main{min-height:46px}}
+#ar{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;text-align:center}#ar button{pointer-events:auto;min-height:48px;padding:0 20px;border:0;border-radius:8px;background:#22123ab3;color:#fff;font:800 20px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}
+#ar header{display:flex;align-items:center;gap:14px;padding:8px 64px 8px 10px;font-size:18px;text-shadow:0 1px 5px #000}#ar header b{font-size:26px;color:var(--hot);font-variant-numeric:tabular-nums}
+#arBox{margin-top:auto;padding:60px 16px max(18px,3vh);background:linear-gradient(#22123a00,#22123ae6 45%)}#arBox>*{max-width:440px;margin-left:auto;margin-right:auto}
+#arTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#ar #arTabs button{min-height:44px;padding:0;background:#ffffff24;color:#d9cdec;border-bottom:4px solid #0000;border-radius:7px}#ar #arTabs .own{background:#ffffff4d;color:#fff}#ar #arTabs .here{border-bottom-color:var(--hot)}#ar #arTabs [aria-pressed=true]{background:#fff;color:var(--dark)}
+#arName{font-size:clamp(38px,11vw,60px);line-height:1;font-weight:800;margin:14px auto 4px}#arTxt{margin:0 auto 14px;font-size:18px;text-wrap:balance}#ar #arGo{width:100%;min-height:56px;font-size:23px;background:var(--hot);color:var(--dark)}#ar #arGo:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}
+@media(max-height:480px){#arBox{position:absolute;right:0;top:0;bottom:0;width:46%;margin:0;padding:56px 14px 10px 44px;background:linear-gradient(90deg,#22123a00,#22123ae0 24%);display:flex;flex-direction:column;justify-content:center}#arBox>*{width:100%}#arName{font-size:36px;margin:8px 0 2px}#arTxt{font-size:16px;margin-bottom:8px}#ar #arGo{min-height:48px;font-size:20px}}
 [hidden]{display:none!important}
 @media(max-height:480px){h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
 </style>
@@ -154,7 +160,7 @@ body:not(.touch) .btn{display:none}
   <p id="info">Spela en hel match, eller avgör en på tio sekunder.</p>
   <div id="lvlTip"></div><div id="lvl" role="group" aria-label="Motstånd"><button id="lv0">Lätt</button><button id="lv1">Medel</button><button id="lv2">Svår</button></div>
   <dl id="keys"></dl>
-  <div id="acts"><button id="go">Spela ligan</button><button id="go5" hidden>Vänskapsmatch</button><button id="go2">Sista minuten</button><button id="go3" hidden>Mitt lag</button><button id="go4" hidden>Paket</button></div>
+  <div id="acts"><button id="go">Spela ligan</button><button id="go5" hidden>Vänskapsmatch</button><button id="go2">Sista minuten</button><button id="go3" hidden>Mitt lag</button><button id="go4" hidden>Paket</button><button id="go6" hidden>Arena</button></div>
 </div>
 <section id="team" aria-label="Mitt lag" hidden>
   <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
@@ -174,6 +180,10 @@ body:not(.touch) .btn{display:none}
     <table><thead><tr><th></th><th class="nm">Lag</th><th><abbr title="Spelade">S</abbr></th><th><abbr title="Vunna">V</abbr></th><th><abbr title="Oavgjorda">O</abbr></th><th><abbr title="Förlorade">F</abbr></th><th><abbr title="Målskillnad">+/−</abbr></th><th>P</th></tr></thead><tbody id="lgRows"></tbody></table>
   </div>
   <div id="lgEnd" hidden><p id="leSub"></p><h2 id="leBig"></h2><p id="lePrize"></p><button id="leGo" class="main" type="button"></button></div>
+</section>
+<section id="ar" aria-label="Arena" hidden>
+  <header><button id="arBack" type="button">Tillbaka</button><div><b id="arPts">0</b> poäng</div></header>
+  <div id="arBox"><div id="arTabs" role="group" aria-label="Välj arena"></div><h2 id="arName"></h2><p id="arTxt"></p><button id="arGo" class="main" type="button"></button></div>
 </section>
 <section id="pk" aria-label="Paket" hidden>
   <div id="reels" hidden></div>
@@ -208,6 +218,7 @@ const M=c=>new THREE.MeshStandardMaterial({color:L(c),roughness:.75});
 const mesh=(g,m,x=0,y=0,z=0,sh=true)=>{const a=new THREE.Mesh(g,m);a.position.set(x,y,z);a.castShadow=sh;return a};
 </script>
 <script src="arena.js"></script>
+<script src="stadium.js"></script>
 <script src="man.js"></script>
 <script src="heads.js"></script>
 <script src="players.js"></script>
@@ -219,7 +230,7 @@ for(const z of[0,LEN]){post(GH,-GW-.07,GH/2,z);post(GH,GW+.07,GH/2,z);post(GW*2+
 const nv=[];{const D=2,q=(f,n,m)=>{for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const p=f(i/n,j/m);if(i<n)nv.push(...p,...f((i+1)/n,j/m));if(j<m)nv.push(...p,...f(i/n,(j+1)/m))}};
   q((a,b)=>[mix(-GW,GW,a),b*GH*.92,-D],30,10);q((a,b)=>[mix(-GW,GW,a),mix(GH,GH*.92,b),-D*b],30,8);for(const s of[-1,1])q((a,b)=>[s*GW,b*mix(GH,GH*.92,a),-D*a],8,10)}
 const net=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(nv,3)),new THREE.LineBasicMaterial({color:'#e9edf5',transparent:true,opacity:.42,depthWrite:false}));net.frustumCulled=false;scene.add(net);
-const net2=new THREE.LineSegments(net.geometry.clone(),net.material);net2.frustumCulled=false;net2.rotation.y=Math.PI;net2.position.z=LEN;scene.add(net2);
+const net2=new THREE.LineSegments(net.geometry.clone(),net.material);net2.frustumCulled=false;net2.rotation.y=Math.PI;net2.position.z=LEN;scene.add(net2);Stadium.goals({post:white,net:net.material});
 function bulge(x,y,s,n=net){const a=n.geometry.attributes.position;for(let i=0;i<nv.length;i+=3){const d=(nv[i]-x)**2+(nv[i+1]-y)**2;a.array[i+2]=nv[i+2]+(nv[i+2]<-.3?-s*Math.exp(-d/1.200):0)}a.needsUpdate=true}
 
 // ---------- Figurer ----------
@@ -236,7 +247,7 @@ const CN=170,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new TH
 // ---------- Omgång ----------
 const G={st:'menu',lvl:0,clock:CFG.time,ax:0,ay:1,aimT:0,slow:0,t:0,end:0,win:false,shake:0,net:0,nx:0,ny:0,cheer:0,near:0,cut:0};
 let MODE='min';
-function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('lvlTip').hidden=!menu;$('panel').hidden=false}
+function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('go6').hidden=$('lvlTip').hidden=!menu;$('panel').hidden=false}
 function mainMenu(){MODE='min';Match.leave();G.lvl=0;setup();G.st='menu';$('score').textContent='1–1';$('row').hidden=true;say('');touchUi();
   openPanel({head:'Sista minuten',txt:`${League.label()}. Två lag går upp, två åker ner.`,a:'Spela ligan',af:()=>League.open(),b:'Sista minuten',bf:()=>{G.lvl=0;start()},c:'Mitt lag',cf:()=>Team.open(),menu:true});Team.apply()}
 const inp={x:0,z:0,keys:{}};
@@ -339,7 +350,7 @@ function fly(dt){
 // ---------- Rita ----------
 const eye3=new THREE.Vector3(0,3,38),look=new THREE.Vector3(0,1,20),e3=new THREE.Vector3(),l3=new THREE.Vector3();let fov=60,blend=0,time=0;
 const mm=new THREE.Object3D();
-function ambience(dt){time+=dt;
+function ambience(dt){time+=dt;Stadium.frame(dt,time);
   crowdU.time.value=still?0:time;crowdU.near.value=G.near;crowdU.cheer.value=still?0:G.cheer;
   let any=false;if(conf.was!==false||cp.some(c=>c.y>0))cp.forEach((c,i)=>{if(c.y>0){any=true;c.vy=Math.max(-1.600,c.vy-3*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.r+=dt*5}mm.position.set(c.x||0,c.y,c.z||0);mm.rotation.set(c.r||0,c.r||0,0);mm.updateMatrix();conf.setMatrixAt(i,mm.matrix)});if(any||conf.was!==false)conf.instanceMatrix.needsUpdate=true;conf.was=any}
 function pictures(dt){const slow=G.st==='aim'?CFG.aimSlow:G.slow>0?.3:1,sd=dt*slow;
@@ -384,7 +395,7 @@ addEventListener('resize',size);size();
 // högst 60 bilder i sekunden även på snabbare skärmar, 30 i menyn och nästan inga i paus. Bakom helskärmsvyer ritas ingenting.
 const rate=()=>MODE==='match'?Match.M.paused?4:60:MODE==='min'&&G.st==='menu'?30:60,covered=()=>!$('team').hidden||!$('league').hidden;
 let last=0,mark=0;function loop(t){requestAnimationFrame(loop);const gap=1000/rate();if(t-mark<gap-3)return;mark=t-mark>gap*2?t:mark+gap;
-  if(gap<17)adapt((t-last)/1000);const dt=Math.min(.04,(t-last)/1000||0),show=!covered();last=t;if(MODE==='match'){Match.step(dt);if(show)Match.draw(dt)}else if(MODE==='pack')Pack.frame(dt);else if(show){step(dt);pictures(dt)}crowdSound()}
+  if(gap<17)adapt((t-last)/1000);const dt=Math.min(.04,(t-last)/1000||0),show=!covered();last=t;if(MODE==='match'){Match.step(dt);if(show)Match.draw(dt)}else if(MODE==='pack')Pack.frame(dt);else if(MODE==='arena')Grounds.frame(dt);else if(show){step(dt);pictures(dt)}crowdSound()}
 
 // ---------- Styrning ----------
 let touch=matchMedia('(pointer:coarse)').matches,aimPtr=null,stickPtr=null,sx=0,sy=0,px=0,py=0;
@@ -419,7 +430,7 @@ const muteUi=()=>$('mute').setAttribute('aria-pressed',!!store.mute);$('mute').o
 let ac,noise,bed;
 function audio(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext);noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=ac.createBufferSource(),f=ac.createBiquadFilter();bed=ac.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=620;f.Q.value=.6;bed.gain.value=0;s.connect(f).connect(bed).connect(ac.destination);s.start()}
-function crowdSound(){if(bed)bed.gain.setTargetAtTime(store.mute||document.hidden?0:G.st==='aim'||Match.aiming()?.012:.03+G.near*.06+G.cheer*.3,ac.currentTime,.12)}
+function crowdSound(){if(bed)bed.gain.setTargetAtTime(store.mute||document.hidden?0:G.st==='aim'||Match.aiming()?.012:(.03+G.near*.06+G.cheer*.3)*Stadium.vol,ac.currentTime,.12)}
 function sound(k){if(store.mute)return;try{audio();ac.resume();const t=ac.currentTime;
   const tone=(f,to,at,d,v,ty='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(ac.destination);o.start(t+at);o.stop(t+at+d)};
   if(k==='kick'){tone(190,45,0,.2,.6);tone(900,200,0,.05,.15,'square')}
@@ -436,6 +447,7 @@ function sound(k){if(store.mute)return;try{audio();ac.resume();const t=ac.curren
 <script src="match.js"></script>
 <script src="pack.js"></script>
 <script src="league.js"></script>
+<script src="grounds.js"></script>
 <script>
 // ---------- Start ----------
 const hot=window.claude?.hot;hot?.snapshot(()=>({}));

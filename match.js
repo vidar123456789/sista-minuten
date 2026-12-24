@@ -202,14 +202,14 @@ function skill(p,x,z){ // fint: framåt överstegsfint, åt sidan snabb vändnin
   p.side=Math.sign(x*fz-z*fx)||1;if(p.trick==='spin'){x=fx*.55+fz*p.side*.8;z=fz*.55-fx*p.side*.8}
   p.bs=Math.max(TRICK.min,hyp(p.vx,p.vz)*TRICK[p.trick]);p.bx=x;p.bz=z;p.safe=(p.trick==='spin'?.46:p.trick==='step'?.4:.32)+TRICK.safe;p.burst=p.len=p.trick==='spin'?.46:p.trick==='step'?.4:.32;p.wait=p.len+.65;sound('touch');return true}
 // Axel mot axel: när man är tätt inpå bollföraren. Lättare från sidan eller framifrån, svårare och större risk för frispark bakifrån
-const PUSH={near:1.45,time:.36,win:.6,behind:.25,rest:.75,foul:.03,foulBehind:.18};
-function shove(p,o){const x=o.x-p.x,z=o.z-p.z,l=hyp(x,z)||1;p.px=o.px=x/l;p.pz=o.pz=z/l;p.push=PUSH.time;p.hit=o;p.ready=PUSH.rest;p.vx+=p.px*2;p.vz+=p.pz*2}
+const PUSH={near:1.45,time:.36,win:.6,behind:.25,rest:.75,foul:.03,foulBehind:.18,ai:.45,aiWin:.4,aiLevel:.08}; // ai: hur ofta datorn knuffar i stället för att glidtackla, aiWin och aiLevel: hur ofta den vinner
+function shove(p,o){const x=o.x-p.x,z=o.z-p.z,l=hyp(x,z)||1;p.px=o.px=x/l;p.pz=o.pz=z/l;p.push=PUSH.time;p.hit=o;p.ready=p===M.ctl&&!M.auto?PUSH.rest:lvl(p.team).rest*rnd(.6,1);p.vx+=p.px*2;p.vz+=p.pz*2}
 function impact(p){const o=p.hit;p.hit=null;if(M.own!==o||M.st!=='play'||gap(p,o)>PUSH.near+.35)return;
-  if(o.safe>0){p.vx*=.3;p.vz*=.3;return note('Bortdribblad',.9)}
+  if(o.safe>0){p.vx*=.3;p.vz*=.3;return note(p.team?'Du kom undan!':'Bortdribblad',.9)}
   const behind=p.px*Math.sin(o.dir)+p.pz*Math.cos(o.dir)>.75;o.push=PUSH.time;G.shake=Math.max(G.shake,.08);sound('touch');
   if(Math.random()<(behind?PUSH.foulBehind:PUSH.foul)*(1-ab(p,'def')*.08)){p.lx=p.px*4;p.lz=p.pz*4;return foul(p,o)}
-  if(Math.random()<(behind?PUSH.behind:PUSH.win)+ab(p,'def')*.05-(p.team?0:M.level*.05)){const vx=p.vx*.5+o.vx*.3-p.px*1.500,vz=p.vz*.5+o.vz*.3-p.pz*1.500;lose(o,p,vx,vz);B.vy=.6;o.vx+=p.px*3;o.vz+=p.pz*3;note('Axel mot axel!',1)}
-  else{o.vx=o.vx*.55+p.px*1.800;o.vz=o.vz*.55+p.pz*1.800;note('Motståndaren stod emot',.9)}}
+  if(Math.random()<(p.team?(behind?PUSH.behind:PUSH.aiWin+M.level*PUSH.aiLevel)-ab(o,'def')*.03:(behind?PUSH.behind:PUSH.win)+ab(p,'def')*.05-M.level*.05)){const vx=p.vx*.5+o.vx*.3-p.px*1.500,vz=p.vz*.5+o.vz*.3-p.pz*1.500;lose(o,p,vx,vz);B.vy=.6;o.vx+=p.px*3;o.vz+=p.pz*3;note(p.team?'Bortknuffad!':'Axel mot axel!',1)}
+  else{o.vx=o.vx*.55+p.px*1.800;o.vz=o.vz*.55+p.pz*1.800;note(p.team?'Du stod emot!':'Motståndaren stod emot',.9)}}
 function dive2(p,x,z){const l=hyp(x,z)||1;p.st='lunge';p.t=CFG.lunge;p.lx=x/l*9;p.lz=z/l*9}
 function lose(p,d,vx,vz){M.own=null;M.off=[];M.kicker=p;M.kt=0;M.touch=d.team;M.recv=null;M.set=null;B.vx=vx;B.vz=vz;B.vy=1.200;p.st='rest';p.t=.7;p.burst=p.safe=0;if(M.st==='aim'){M.st='play';aimPtr=null}sound('touch');buttons()}
 
@@ -298,6 +298,8 @@ function step2(real){
     else if(M.st==='dead'){if(p.gk&&p.st!=='run'){p.t-=dt;if(p.t<0){p.st='run';p.prog=0}}}
     else if(p.gk){const r=user&&has?(p.hold+=dt,p.hold>5?brain(p,dt):[0,0,0]):has?brain(p,dt):keeper(p,dt);if(!r)continue;[x,z,s]=r}
     else if(frozen()&&!has||waiting()&&has){if(has&&!user)brain(p,dt);if(p.st!=='run'&&p.t<=0)p.st='run';s=0}
+    else if(p.st==='wind'&&p.sh){ // springer ikapp för att knuffa: ringen är röd, så man hinner dribbla
+      const o=own&&own.team!==p.team&&!own.gk?own:null;if(!o){p.st='run';p.ready=.4}else{go(o.x+o.vx*.15,o.z+o.vz*.15,L.run,.7);if(p.t<=0){p.st='run';if(gap(p,o)<PUSH.near)shove(p,o);else p.ready=.5}}}
     else if(p.st==='wind'){s=hyp(p.vx,p.vz)*.5;x=p.vx/(s*2||1);z=p.vz/(s*2||1);if(p.t<=0){const o=own&&own.team!==p.team?own:B;dive2(p,o.x+(o.vx||0)*.12-p.x,o.z+(o.vz||0)*.12-p.z)}}
     else if(p.st==='lunge'){x=p.lx/9;z=p.lz/9;s=9;
       if(own&&own.team!==p.team&&gap(own,p)<1.020&&!own.gk){const behind=(p.lx*Math.sin(own.dir)+p.lz*Math.cos(own.dir))/9>.55;if(Math.random()<(own.safe>0?FOUL.trick:behind?FOUL.behind:FOUL.front)*(1-ab(p,'def')*.08)){foul(p,own);break}if(own.safe>0){p.st='down';p.t=1.500}else{lose(own,p,p.lx*.75,p.lz*.75);p.st='rest';p.t=.35;break}}
@@ -311,7 +313,7 @@ function step2(real){
     else{const poss=(own?own.team:M.recv?M.recv.team:M.touch)===p.team;
       if(!own&&!M.shot&&chase[p.team]===p&&M.recv?.team!==p.team){const m=meet(p,L.run);go(m.x,m.z,L.run,.5)}
       else if(own&&own.team!==p.team&&chase[p.team]===p&&!own.gk){const gz=goalZ(own.team),g=hyp(own.x,gz-own.z)||1,q=gap(own,p),k=q>4?1.800:.7;go(own.x-own.x/g*k+own.vx*.2,own.z+(gz-own.z)/g*k+own.vz*.2,L.run);
-        if(q<2.300&&p.ready<=0&&own.wait<.35&&!windT[p.team]){p.st='wind';p.t=Math.max(.26,.46-M.level*.08);windT[p.team]=true}
+        if(q<2.300&&p.ready<=0&&own.wait<.35&&!windT[p.team]){if(!p.duel)p.duel=Math.random()<PUSH.ai?1:2;p.sh=p.duel===1;if(!p.sh||q<1.700){p.st='wind';p.t=Math.max(.26,.46-M.level*.08);p.duel=0;windT[p.team]=true}}
         else if(q<.95&&own.safe<=0&&Math.random()<.3*(1+ab(p,'def')*.15)*dt){own.st='rest';own.t=.5;give(p);continue}}
       else if(own&&own.team!==p.team&&cover[p.team]===p&&!own.gk){const gz=goalZ(own.team),g=hyp(own.x,gz-own.z)||1;go(own.x-own.x/g*5,own.z+(gz-own.z)/g*5,L.run)}
       else{const h=spot(p,poss);if(!poss&&p.v<.3){const g=goalZ(1-p.team),s=g?-1:1,bd=Math.abs(B.z-g);if(bd>30)h.z=g+s*Math.max(Math.abs(h.z-g),Math.min(bd-(p.team&&!M.auto?LINE[Math.round(M.level)]:15),p.team&&!M.auto?38:44))} // backlinjen kliver upp
@@ -369,7 +371,7 @@ function drawPlayer(p,dt){
   if(p.push>0){const k=Math.sin(clamp(p.push/PUSH.time,0,1)*Math.PI),q=Math.cos(p.dir)*p.px-Math.sin(p.dir)*p.pz,w=Math.sin(p.dir)*p.px+Math.cos(p.dir)*p.pz;r.rotation.z-=q*k*.38;h.hip.rotation.x+=w*k*.35;const i=q<0?0:1;h.arms[i][0].rotation.set(-.35*k,0,(i?1:-1)*.18);h.arms[i][1].rotation.x=-1.500*k;h.arms[1-i][0].rotation.z=(i?-1:1)*.8*k}
   if(up){const k=clamp(1-p.jump/.45,0,1);r.position.y+=.4*up;h.hip.rotation.x=mix(-.28,.42,k)*up;h.head.rotation.x=mix(-.25,.35,k)*up;[-1,1].forEach((s,i)=>{h.arms[i][0].rotation.set(-.5*up,0,s*.75*up);h.arms[i][1].rotation.x=-.9*up;h.legs[i][0].rotation.x=mix(.35,-.15,k)*up*(i?1:.4);h.legs[i][1].rotation.x=.9*up*(i?1:.6)})}
   if(p.kick>0){if(!p.kk)h.strike(hyp(B.vx,B.vz)>17);p.kk=true}else p.kk=false;
-  if(p.st==='wind'){h.hip.rotation.x=-.25;h.legs[1][0].rotation.x=.8}
+  if(p.st==='wind'&&!p.sh){h.hip.rotation.x=-.25;h.legs[1][0].rotation.x=.8}
   if(p.st==='lunge'||p.st==='down'){const k=p.st==='down'?clamp(p.t/.35,0,1):clamp((CFG.lunge-p.t)/.12,0,1);slide(h,k)}
   if(M.st==='goal'&&p===M.scorer&&M.t>.4)return joy(h,r,v);if(M.st==='goal'&&p.team===M.goalTeam&&M.t>.4)if(v<1.500)h.cheer=true;else[-1,1].forEach((s,i)=>{h.arms[i][0].rotation.set(-2.750+Math.sin(time*9+p.i)*.2,0,s*.35);h.arms[i][1].rotation.x=-.1})}
 const rc=$('radar').getContext('2d');

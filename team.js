@@ -31,7 +31,7 @@ function league(g){g=g&&typeof g==='object'?g:{};const t=Array.isArray(g.t)&&g.t
 function norm(s){s=s&&typeof s==='object'?s:{};
   return{rev:int(s.rev,0,1e9,0),name:text(s.name,16,'Norrvik'),kit:int(s.kit,0,KITS.length-1,0),pts:int(s.pts,0,1e7,0),w:int(s.w,0,1e6,0),d:int(s.d,0,1e6,0),l:int(s.l,0,1e6,0),
     names:SPOTS.map((_,i)=>text(s.names?.[i],12,NAMES[i])),lv:SPOTS.map((p,i)=>p[3].map((b,j)=>int(s.lv?.['p'+i]?.[j],1,MAX,b))),
-    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),cards:(Array.isArray(s.cards)?s.cards:[]).map(unpack).filter(Boolean).slice(0,CAP+11)}}
+    rar:SPOTS.map((_,i)=>int(s.rar?.[i],0,4,0)),seed:SPOTS.map((_,i)=>int(s.seed?.[i],0,2e9,i)),pk:PACKS.map((_,i)=>int(s.pk?.[i],0,999,i?0:1)),op:int(s.op,0,1e6,0),lg:league(s.lg),ar:int(s.ar,0,5,0),sh:int(s.sh,0,int(s.ar,0,5,0),int(s.ar,0,5,0)),cards:(Array.isArray(s.cards)?s.cards:[]).map(unpack).filter(Boolean).slice(0,CAP+11)}}
 // databasen tar inte listor i listor, så nivåerna sparas som p0..p10
 const plain=()=>({...T,names:[...T.names],rar:[...T.rar],seed:[...T.seed],pk:[...T.pk],cards:T.cards.map(pack1),lg:{...T.lg,t:[...T.lg.t]},lv:Object.fromEntries(T.lv.map((a,i)=>['p'+i,[...a]]))});
 let T=norm(store.team),doc=null,busy=false,dirty=false,timer=0;
@@ -60,13 +60,16 @@ const weakest=g=>SPOTS.map((_,i)=>i).filter(i=>groupOf(i)===g).sort((a,b)=>ratin
 const find=id=>T.cards.findIndex(c=>c.id===id);
 function swap(i,id){const k=find(id);if(k<0||T.cards[k].g!==groupOf(i))return false;const c=T.cards[k];T.cards[k]={id:T.seed[i],r:T.rar[i],g:c.g,lv:T.lv[i],n:T.names[i]};T.seed[i]=c.id;T.rar[i]=c.r;T.lv[i]=c.lv;T.names[i]=c.n;changed();return true}
 function sell(id){const k=find(id);if(k<0)return 0;const n=RAR[T.cards[k].r].sell;T.cards.splice(k,1);T.pts+=n;changed();return n}
+// arenan: nivåerna byggs i ordning, och man kan spela på alla man har byggt
+function build(k){const L=Stadium.LEVELS[k];if(k!==T.ar+1||!L||T.pts<L.price)return false;T.pts-=L.price;T.ar=T.sh=k;changed();return true}
+function ground(k){if(k>T.ar)return;T.sh=k;changed()}
 // två tryck för att sälja, så att ingen stjärna försvinner av misstag
 function sellBtn(c,done){const b=el('button','sell'),txt=`Sälj ${RAR[c.r].sell} p`;let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);if(sell(c.id)){sound('coin');done()}};return b}
 
 // ---------- Utseende i spelet ----------
 const short=()=>(T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'LAG').toUpperCase();
 let worn='0Ståhl/9';
-function apply(){$('homeName').textContent=short();$('homeName').style.borderLeftColor=KITS[T.kit][0];
+function apply(){if(MODE!=='arena')Stadium.set(T.sh);$('homeName').textContent=short();$('homeName').style.borderLeftColor=KITS[T.kit][0];
   adDraw(ads.image.getContext('2d'),2048,64,T.name);ads.needsUpdate=true;
   const sig=T.kit+T.names[9]+'/'+T.seed[9];if(worn!==sig){if(worn[0]!==sig[0])fanPaint(KITS[T.kit][0]);worn=sig;const old=P.h.r;P.h=human({shirt:KITS[T.kit][0],shorts:'#22123a',sock:KITS[T.kit][0],ink:KITS[T.kit][1],n:'10',name:T.names[9],hd:true,...lookOf(T.seed[9])});P.h.r.visible=old.visible;strip(old)}
   const b=$('go3');b.textContent=`Mitt lag, ${T.pts} p`;$('lvlTip').textContent='Nivå i vänskapsmatch';const n=T.pk.reduce((a,b)=>a+b);$('go4').textContent=n?`Paket (${n})`:'Paket';$('tpack').textContent=n?`Paket (${n})`:'Paket'}
@@ -112,5 +115,5 @@ $('tname').oninput=()=>{T.name=text($('tname').value,16,'Norrvik');changed()};$(
 $('pname').oninput=()=>{T.names[sel]=text($('pname').value,12,NAMES[sel]);changed();render()};$('pname').onblur=render;
 for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
-return{save:changed,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>KITS[T.kit],kitId:()=>T.kit,skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+return{save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>KITS[T.kit],kitId:()=>T.kit,skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
 })();
