@@ -1,7 +1,7 @@
 // Paketen: butik, öppning, hjul som snurrar, spelaren som kliver fram och korten. Laddas sist.
 // Allt köps för poäng från matcher. Hjulen visar slumpade kort med paketets riktiga odds.
 const Pack=(()=>{
-const {RAR,PACKS,GROUP}=Team,SKIN=[['#1f63d8','#0d2f78','#bfe0ff','KLUBB'],['#f0b41c','#8a5a08','#fff3c4','GULD'],['#3a1470','#12042c','#ff7ad9','STJÄRN']];
+const {RAR,PACKS,GROUP,POS}=Team,SKIN=[['#1f63d8','#0d2f78','#bfe0ff','KLUBB'],['#f0b41c','#8a5a08','#fff3c4','GULD'],['#3a1470','#12042c','#ff7ad9','STJÄRN']];
 const Z=50,S={st:'off',k:0,t:0,hold:false,charge:0,got:[],reels:[],back:null,prev:'min',man:null,num:0};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},rgb=(c,k=1)=>L(c).multiplyScalar(k);
 
@@ -68,7 +68,7 @@ function walk(){go('walk');const c=S.best;dropMan();S.man=model(c,true);S.man.r.
 const say2=(t,c)=>{const h=$('wHint');h.textContent=t;h.style.color=c||'#fff';h.classList.remove('on');void h.offsetWidth;h.classList.add('on');sound('stop')};
 const ON=3.300; // då tänds ljuset
 function walking(dt){const c=S.best,t=S.t,h=S.man,col=RAR[c.r].c;
-  if(S.step===0&&t>.35){S.step=1;say2(GROUP[c.g])}if(S.step===1&&t>1.350){S.step=2;say2(Team.rateOf(c.lv),col)}if(S.step===2&&t>2.250){S.step=3;$('wHint').className='';h.r.visible=true}
+  if(S.step===0&&t>.35){S.step=1;say2(POS[c.pos][0])}if(S.step===1&&t>1.350){S.step=2;say2(Team.rateOf(c.lv),col)}if(S.step===2&&t>2.250){S.step=3;$('wHint').className='';h.r.visible=true}
   if(S.step===3&&t>=ON){S.step=4;flash(.7);sound('win'+c.r);if(c.r>2)sound('goal');G.cheer=.5+c.r*.12;$('wName').classList.add('on');party({x:0,z:Z});burst(c.r*60,1.200)}
   const z=Math.min(Z+.5,Z-3.900+Math.max(0,t-2.250)*2.300),v=z<Z+.5?2.300:0;h.r.position.set(0,0,z);h.r.rotation.set(0,0,0);pose(h,v,dt);if(S.step>3){const q=t-ON+(z<Z+.5?1.500:2.500);Match.joy(h,h.r,v,[0,0,2,0,2][c.r],Math.max(q,z<Z+.5?0:2.600+(t-ON-.7)))}
   if(S.step>3&&t<ON+3)for(const s of[-1,1])for(let i=0;i<2;i++)spark(s*1.500,.05,Z-.4,s*rnd(-.2,.5),rnd(4,6.500),rnd(-.4,.4),rgb(i?'#ffd9a0':col,1.500),rnd(.6,1.100));
@@ -79,9 +79,9 @@ let fl=0;const flash=v=>{fl=still?0:v};
 
 // ---------- Korten ----------
 function sum(){dropMan();go('sum');V.pack.visible=false;S.hot=1;const box=$('cards');box.textContent='';$('wName').className='';
-  S.got.forEach((c,i)=>{const o=el('div','pc'),d=el('div','card'+(c.r>1?' shine':'')),im=el('img'),p=el('p'),note=el('small'),two=el('div','two'),b=el('button','','Byt in');d.style.setProperty('--r',RAR[c.r].c);d.style.animationDelay=still?'0s':i*.16+'s';im.src=S.pics[i];im.alt='';const info=el('div');info.append(el('strong','',c.n),el('em','',`${GROUP[c.g]}, ${RAR[c.r].n.toLowerCase()}`));Team.facts(c).forEach(f=>p.append(el('span','',f)));d.append(el('b','',Team.rateOf(c.lv)),im,info,p);
-    const w=Team.weakest(c.g),D=Team.data,up=Team.rateOf(c.lv)>Team.rating(w);note.textContent=up?`Bättre än ${D.names[w]}, ${Team.rating(w)}`:'Hamnar på bänken';b.type='button';if(up)b.className='in';b.setAttribute('aria-label',`Byt in ${c.n} mot ${D.names[w]}`);
-    const sell=Team.sellBtn(c,()=>{two.hidden=true;note.textContent=`Såld för ${RAR[c.r].sell} poäng`;d.style.opacity=.35;foot()});b.onclick=()=>{if(b.disabled)return;const j=Team.weakest(c.g),old=Team.data.names[j];if(Team.swap(j,c.id)){sound('win1');b.disabled=true;b.className='';b.textContent='Inbytt';sell.hidden=true;note.textContent=`Ersätter ${old}`;Team.apply()}};
+  S.got.forEach((c,i)=>{const o=el('div','pc'),d=el('div','card'+(c.r>1?' shine':'')),im=el('img'),p=el('p'),note=el('small'),two=el('div','two'),b=el('button','','Byt in');d.style.setProperty('--r',RAR[c.r].c);d.style.animationDelay=still?'0s':i*.16+'s';im.src=S.pics[i];im.alt='';const info=el('div');info.append(el('strong','',c.n),el('em','',POS[c.pos][0]));Team.facts(c).forEach(f=>p.append(el('span','',f)));d.append(el('b','',Team.rateOf(c.lv)),im,info,p);
+    const w=Team.target(c),D=Team.data,at=Team.rateAt(c,w),up=at>Team.rating(w);note.textContent=up?Team.loss(c.pos,w)?`${at} som ${POS[Team.AT[w]][0].toLowerCase()}, bättre än ${D.names[w]}, ${Team.rating(w)}`:`Bättre än ${D.names[w]}, ${Team.rating(w)}`:'Hamnar på bänken';b.type='button';if(up)b.className='in';b.setAttribute('aria-label',`Byt in ${c.n} mot ${D.names[w]}`);
+    const sell=Team.sellBtn(c,()=>{two.hidden=true;note.textContent=`Såld för ${RAR[c.r].sell} poäng`;d.style.opacity=.35;foot()});b.onclick=()=>{if(b.disabled)return;const j=Team.target(c),old=Team.data.names[j];if(Team.swap(j,c.id)){sound('win1');b.disabled=true;b.className='';b.textContent='Inbytt';sell.hidden=true;note.textContent=`Ersätter ${old}`;Team.apply()}};
     two.append(b,sell);o.append(d,note,two);box.append(o)});foot()}
 function foot(){const D=Team.data,k=S.k,why=Team.canBuy(k),b=$('again');b.disabled=!!why;b.textContent=why==='full'?'Bänken är full':D.pk[k]?`Öppna nästa (${D.pk[k]} gratis)`:why?`${PACKS[k].n} kostar ${PACKS[k].price} p`:`Öppna en till, ${PACKS[k].price} p`}
 

@@ -12,7 +12,7 @@ async function decode(t){try{const m=/SM([01])\.([0-9a-z]{7})([\w-]+)/.exec(Stri
 
 // ---------- Skärmen ----------
 let code='',found=null,turn=0;
-const about=t=>{const n=Team.norm(t),r=n.lv.map(Team.rateOf);return[n.name,`${League.DIV[n.lg.dv]}, säsong ${n.lg.sn}. Snittbetyg ${Math.round(r.reduce((a,b)=>a+b)/r.length)}, ${num(n.pts)} poäng, ${n.cards.length} på bänken.`]};
+const about=t=>{const n=Team.norm(t),r=Team.teamRate(n);return[n.name,`${League.DIV[n.lg.dv]}, säsong ${n.lg.sn}. Snittbetyg ${r}, ${num(n.pts)} poäng, ${n.cards.length} på bänken.`]};
 const fill=(box,t)=>{box.textContent='';const[a,b]=about(t);box.append(el('strong','',a),el('span','',b))};
 const tell=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
 async function render(){fill($('svMine'),Team.plain());$('svUndo').hidden=!store.oldTeam;if(store.oldTeam)$('svUndo').textContent=`Ta tillbaka ${about(store.oldTeam.team)[0]}`;code=await encode();$('svCode').value=code;$('svCode').scrollTop=0}
