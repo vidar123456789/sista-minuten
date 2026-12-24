@@ -12,7 +12,7 @@ const LV=[                      // motståndet: fart, beslutstid, tacklingsvila,
   {run:6.600,think:.52,rest:1.800,err:1.400,react:.23,pow:.92,trick:1.300},
   {run:7.050,think:.32,rest:1.050,err:1.050,react:.17,pow:1.020,trick:2.200}];
 const MATE={run:6.700,think:.4,rest:2.200,err:1,react:.16,pow:1.120,trick:1.200};
-// 4-3-3: sida (-1..1) och djup från eget mål (0..1)
+// Motståndarnas 4-3-3: sida (-1..1) och djup från eget mål (0..1). Det egna lagets formation väljs under Mitt lag.
 const FORM=[[0,.02],[-.64,.2],[-.22,.16],[.22,.16],[.64,.2],[-.36,.4],[0,.34],[.36,.4],[-.62,.63],[0,.66],[.62,.63]];
 
 
@@ -48,7 +48,7 @@ const skins=['#f2c39b','#c98a5e','#8a5636','#ffdcbc'],hairs=['#1b1326','#7a4a22'
 const foeName=(i,id=M.foe.id)=>id?Team.FOUND[(id*13+i*5)%Team.FOUND.length]:RIVALS[i],foeSign=()=>M.foe.id+Shirt.code(M.foe.kit),foeKeeper=()=>['#ff6a2b','#4fd66b','#ff5fa8','#ffd21f'].find(k=>Shirt.main(M.foe.kit).every(q=>Shirt.near(k,q)>.5))||'#4fd66b';
 function suit(t,i){const gk=i===0,g=t?foeKeeper():Team.keeper();return human({shirt:g,shorts:'#22123a',sock:g,skin:skins[(i*3+t)%4],hair:hairs[(i*2+t)%5],ink:t?Shirt.inkFor(g):Team.inkOn(g),...(gk?{}:t?M.foe.kit:Team.suit()),n:String(i+1),glove:gk,team:t,seed:t*11+i,name:t?foeName(i):Team.names(i),...(t?M.foe.id?{brand:M.foe.n.toUpperCase(),...lookOf(100+M.foe.id*137+i*29)}:{}:Team.look(i))})}
 function dress(){foeSkills();for(const p of teams[1])if(p.worn!==foeSign()){Team.strip(p.h.r);p.h=suit(1,p.i);p.worn=foeSign()}
-  for(const p of teams[0]){p.a=Team.skills(p.i);const w=sign(p.i);if(p.worn!==w){if(p.worn){Team.strip(p.h.r);p.h=suit(0,p.i)}p.worn=w}}}
+  const lay=Team.layout();for(const p of teams[0]){[p.u,p.v]=lay[p.i];p.a=Team.skills(p.i);const w=sign(p.i);if(p.worn!==w){if(p.worn){Team.strip(p.h.r);p.h=suit(0,p.i)}p.worn=w}}}
 function build(){
   if(all.length)return;
   for(let t=0;t<2;t++)FORM.forEach(([u,v],i)=>{const gk=i===0;

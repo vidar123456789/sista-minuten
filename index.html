@@ -80,6 +80,8 @@ body:not(.touch) .btn{display:none}
 #team #pname{font-size:22px}#ppos{display:block;margin-top:3px;font-size:16px;color:#d9cdec}
 #pfit{display:block;margin-top:2px;font-size:16px;color:#a9ecb4}#pfit.bad{color:#ffb25e}#team #pmove{min-height:44px;margin-top:6px;padding:0 14px;background:#ffffff26;font-size:17px}
 .spot i{position:absolute;right:3px;top:3px;padding:2px 3px;border-radius:3px;font-style:normal;font-size:13px;line-height:1;z-index:1;background:#22123acc;color:#fff}.spot .off1{background:#ff9a2e;color:#22123a}.spot .off2{background:#d3183a}#team .spot.fit{outline:4px solid var(--hot)}#team .spot:disabled{opacity:.45}
+#forms{display:grid;grid-template-columns:repeat(6,1fr);flex:none;width:100%;max-width:1000px;margin:0 auto;border-radius:8px;overflow:hidden;background:#ffffff1f}#team #forms button{min-height:44px;padding:0;border-radius:0;background:none;font-size:17px;white-space:nowrap}#team #forms [aria-pressed=true]{background:#fff;color:var(--dark)}#team #forms button:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){#team .spot{transition:left .3s,top .3s}}
 #pmsg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;width:min(440px,100% - 24px);box-sizing:border-box;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 10px 10px 14px;border-radius:10px;background:#fff;color:#22123a;font-size:17px;line-height:1.2;box-shadow:0 6px 24px #000a}#pmsg[hidden]{display:none}#team #pmsgX{min-height:44px;padding:0 14px;background:#22123a}
 .card .low{width:max-content;max-width:100%;margin:1px auto 0;padding:0 5px;border-radius:3px;background:#22123a;color:#ffc48f}@media(min-width:700px) and (max-height:480px){#pmsg{left:auto;right:14px;transform:none;width:calc(50% - 28px)}}
 #attrs{margin-top:8px;display:grid;gap:6px}
@@ -197,6 +199,7 @@ body:not(.touch) .btn{display:none}
 </div>
 <section id="team" aria-label="Mitt lag" hidden>
   <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
+  <div id="forms" role="group" aria-label="Formation"></div>
   <div id="tmain">
     <div id="pitch"></div>
     <div id="pmsg" role="status" hidden><span id="pmsgT"></span><button id="pmsgX" type="button">Avbryt</button></div>
