@@ -1,6 +1,6 @@
 // Sparar hela spelet på telefonen så att det startar snabbt och fungerar utan internet.
-const CACHE='sista-minuten-5a70ea4148';
-const FILES=["./","arena.js","stadium.js","man.js","heads.js","players.js","shirts.js","real.js","team.js","match.js","pack.js","league.js","market.js","grounds.js","wardrobe.js","savecode.js","arenapics.js","menu.js","app.js","manifest.webmanifest","ikon-192.png","ikon-512.png","ikon-mask-512.png"];
+const CACHE='sista-minuten-6fda6fe8df';
+const FILES=["./","arena.js","stadium.js","man.js","heads.js","players.js","shirts.js","real.js","team.js","match.js","pack.js","league.js","bench.js","market.js","grounds.js","wardrobe.js","savecode.js","arenapics.js","menu.js","app.js","manifest.webmanifest","ikon-192.png","ikon-512.png","ikon-mask-512.png"];
 const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const FONT_URL='https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&display=swap';
 

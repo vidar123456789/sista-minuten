@@ -26,7 +26,7 @@ const goals=m=>{let k=0,p=1;const e=Math.exp(-m);while((p*=Math.random())>e&&k<7
 function finish(f,a,quit){ // spara resultatet och spela omgångens andra matcher
   const g=D().lg;if(g.rd>=ROUNDS)return'';const dv=g.dv,P=pairs(g.rd);note(0,f,a);note(P[0][1],a,f);
   for(const[x,y]of P.slice(1)){const d=(x-y)*.17,u=goals(Math.max(.3,1.300+d)),v=goals(Math.max(.3,1.300-d));note(x,u,v);note(y,v,u)}
-  g.rd++;const res=f>a?'w':f<a?'l':'d',n=Team.award(res,0,{w:WIN[dv],d:Math.round(WIN[dv]*.3)},quit?0:undefined),rise=quit?(Team.restock(),''):Team.perform(Match.M.log,f,a);return(n?` +${n} poäng.`:'')+Team.gift()+rise}
+  g.rd++;const res=f>a?'w':f<a?'l':'d',n=Team.award(res,0,{w:WIN[dv],d:Math.round(WIN[dv]*.3)},quit?0:undefined),rise=(quit?(Team.restock(),''):Team.perform(Match.M.log,f,a))+Team.ward(Match.M.inc||[]);return(n?` +${n} poäng.`:'')+Team.gift()+rise}
 function fixture(){const g=D().lg,o=pairs(g.rd)[0][1],c=club(g.dv,o);return{club:c,level:clamp(g.dv*.5+(o-4)*.05+edge(g.dv),0,2)}}
 // Är laget mycket bättre än vad divisionen brukar kräva skärper motståndarna sig, men bara en del av försprånget äts upp
 const USUAL=[62,70,77,83,88],edge=dv=>clamp((Team.teamRate(D())-USUAL[dv])/28,0,.8);
@@ -40,7 +40,7 @@ function ladder(dv,from){const L=$('lgSteps');L.textContent='';DIV.forEach((n,i)
 function render(){const g=D().lg,done=g.rd>=ROUNDS,T=table(),B=$('lgRows');ladder(g.dv);$('lgInfo').textContent=`Säsong ${g.sn}`+(g.ti?`, ${g.ti} ${g.ti>1?'titlar':'titel'}`:'');
   const pos=T.findIndex(r=>!r.i)+1,top=g.dv===DIV.length-1;$('lgStar').textContent='';
   if(done){$('lgNext').textContent='Säsongen är färdigspelad';$('lgFoe').textContent=`Du slutade ${pos}:a`.replace(/([3-8]):a/,'$1:e');$('lgPlay').textContent='Se vad du vann'}
-  else{const f=fixture();$('lgNext').textContent=`Omgång ${g.rd+1} av ${ROUNDS}`;$('lgFoe').textContent=`${D().name} mot ${f.club.n}`;$('lgPlay').textContent='Spela matchen';for(const s of Match.starsOf(f.club.id)){const p=el('p','',s.what);p.prepend(el('b','',s.name),', ');$('lgStar').append(p)}}
+  else{const f=fixture();$('lgNext').textContent=`Omgång ${g.rd+1} av ${ROUNDS}`;$('lgFoe').textContent=`${D().name} mot ${f.club.n}`;$('lgPlay').textContent='Spela matchen';for(const s of Match.starsOf(f.club.id)){const p=el('p','',s.what);p.prepend(el('b','',s.name),', ');$('lgStar').append(p)}for(const c of Subs.eleven(true))if(c.for)$('lgStar').append(el('p','ill',`${c.for} är ${c.why}. ${c.n} startar.`))}
   B.textContent='';T.forEach((r,k)=>{const t=el('tr',(r.i?'':'me ')+(k<UP?'up ':k>=N-DOWN&&g.dv?'down ':'')+(k===UP-1||k===N-DOWN-1&&g.dv?'cut':'')),dot=el('canvas'),n=el('td','nm'),q=r.i&&club(g.dv,r.i);dot.width=dot.height=72;Shirt.icon(dot,r.i?{pat:q.pat,col:q.col,shirt:q.c,c2:q.c2,ink:q.ink}:Team.suit(),true);n.append(dot,name(r.i));const gd=r.f-r.a;t.append(el('td','',k+1),n,el('td','',r.n),el('td','',r.w),el('td','',r.d),el('td','',r.l),el('td','',gd>0?'+'+gd:String(gd).replace('-','−')),el('td','pt',r.p));B.append(t)});
   $('lgKey').textContent=(top?'Vinn ligan för ett Stjärnpaket.':`De två översta går upp till ${DIV[g.dv+1]}.`)+(g.dv?` De två sista åker ner till ${DIV[g.dv-1]}.`:'')}
 function open(){document.activeElement?.blur?.();render();$('lgEnd').hidden=true;$('lgMain').hidden=false;$('panel').hidden=true;$('league').hidden=false;$('league').scrollTop=0}
