@@ -67,7 +67,7 @@ function note(t,s=1.800){say(t);M.label=s}
 const stats=()=>{const a=M.stats,s=a.poss[0]+a.poss[1]||1;return`Skott ${a.shots.join('–')}. Bollinnehav ${Math.round(a.poss[0]/s*100)} %. Offside ${M.calls.off.join('–')}. Regelbrott ${M.calls.foul.join('–')}.`};
 const prize=n=>(n?` +${n} poäng.`:"")+Team.gift();
 const real=()=>!M.auto&&!M.bot,teamBtn={c:"Mitt lag",cf:()=>Team.open()};
-const giveUp=()=>{const s=League.finish(0,3);M.st='full';openPanel({head:'Förlust',txt:`Du lämnade matchen, så ${M.foe.n} vinner med 3–0.${s}`,a:'Till tabellen',af:League.open})},quit=()=>M.lg?{b:'Ge upp (0–3)',bf:giveUp}:{b:'Avsluta',bf:mainMenu};
+const giveUp=()=>{const s=League.finish(0,3,true);M.st='full';openPanel({head:'Förlust',txt:`Du lämnade matchen, så ${M.foe.n} vinner med 3–0.${s}`,a:'Till tabellen',af:League.open})},quit=()=>M.lg?{b:'Ge upp (0–3)',bf:giveUp}:{b:'Avsluta',bf:mainMenu};
 function whistleOff(){
   aimPtr=null;stick(null);sound('whistle');M.st=M.half?'full':'half';buttons();
   if(!M.half)openPanel({head:'Halvtid',txt:`${M.score.join('–')}. ${stats()}`,a:'Andra halvlek',af:()=>{M.half=1;M.clock=0;$('panel').hidden=true;kickoff(1)},...quit()});

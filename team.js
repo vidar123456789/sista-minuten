@@ -46,7 +46,8 @@ async function sync(){try{if(!window.claude?.use)return;const[db,user]=await Pro
 let last=''; // senaste matchens utfall, så att straffar kan räkna upp ett oavgjort
 let won='';function treat(){if(T.w%2)return;const k=T.w%10?0:1;T.pk[k]++;won=` Du fick ett ${PACKS[k].n}!`} // varannan seger ger ett paket, var tionde ett guldpaket
 const gift=()=>{const s=won;won='';return s};
-function award(res,lv=store.lv??0,sum={w:WIN[lv],d:DRAW[lv]}){const n=sum[res]||0;T[res]++;T.pts+=n;if(res==='w')treat();last=res;changed();return n}
+function award(res,lv=store.lv??0,sum={w:WIN[lv],d:DRAW[lv]},gate=Stadium.LEVELS[T.ar].gate){const n=sum[res]||0;T[res]++;T.pts+=n;if(res==='w')treat();if(gate){T.pts+=gate;won=` Publiken gav ${gate} poäng.`+won}last=res; // den största arenan man har byggt räknas
+  changed();return n}
 function pens(won,lv=store.lv??0){if(last!=='d')return 0;last='';T.d--;T[won?'w':'l']++;if(won)treat();const n=won?WIN[lv]-DRAW[lv]:0;T.pts+=n;changed();return n}
 
 // ---------- Paket och byten ----------

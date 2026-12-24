@@ -2,13 +2,13 @@
 // Bara den arena som visas finns i minnet. Stadium.set(nivå) river den gamla och bygger den nya.
 const Stadium=(()=>{
 // ---------- Inställningar att skruva på ----------
-const LEVELS=[
-  {n:'Gärdet',price:0,crowd:40,txt:'Fläckigt gräs, sneda linjer och en träläktare.'},
-  {n:'Idrottsplatsen',price:400,crowd:700,txt:'Klippt gräs, klubbhus och läktare med tak.'},
-  {n:'Stadsvallen',price:1200,crowd:5000,txt:'Fyra läktare, ränder i gräset och riktiga strålkastare.'},
-  {n:'Kvällsarenan',price:3000,crowd:22000,txt:'Två fulla etage runt hela planen.'},
-  {n:'Storarenan',price:6500,crowd:48000,txt:'Lysande tak, ljusband och storbildsskärmar.'},
-  {n:'Nova',price:12000,crowd:80000,txt:'Svävande ljusringar, hologram och en neonstad runt om.'}];
+const LEVELS=[ // gate: poäng från publiken efter varje färdigspelad match
+  {n:'Gärdet',price:0,gate:0,crowd:40,txt:'Fläckigt gräs, sneda linjer och en träläktare.'},
+  {n:'Idrottsplatsen',price:400,gate:25,crowd:700,txt:'Klippt gräs, klubbhus och läktare med tak.'},
+  {n:'Stadsvallen',price:1200,gate:60,crowd:5000,txt:'Fyra läktare, ränder i gräset och riktiga strålkastare.'},
+  {n:'Kvällsarenan',price:3000,gate:120,crowd:22000,txt:'Två fulla etage runt hela planen.'},
+  {n:'Storarenan',price:6500,gate:220,crowd:48000,txt:'Lysande tak, ljusband och storbildsskärmar.'},
+  {n:'Nova',price:12000,gate:400,crowd:80000,txt:'Svävande ljusringar, hologram och en neonstad runt om.'}];
 // ljus, färger och gräs per nivå
 const g3=(...a)=>a,WHITE=[.78,.82,.76];
 const MOOD=[

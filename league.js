@@ -15,10 +15,10 @@ const table=()=>rows().sort((x,y)=>y.p-x.p||(y.f-y.a)-(x.f-x.a)||y.f-x.f||x.i-y.
 const pairs=r=>{const a=[...Array(7)].map((_,k)=>(r+k)%7+1);return[[0,a[0]],[a[1],a[6]],[a[2],a[5]],[a[3],a[4]]]};
 function note(i,f,a){const t=D().lg.t,q=t[i].split('.').map(Number);q[f>a?0:f<a?2:1]++;q[3]+=f;q[4]+=a;t[i]=q.join('.')}
 const goals=m=>{let k=0,p=1;const e=Math.exp(-m);while((p*=Math.random())>e&&k<7)k++;return k};
-function finish(f,a){ // spara resultatet och spela omgångens andra matcher
+function finish(f,a,quit){ // spara resultatet och spela omgångens andra matcher
   const g=D().lg;if(g.rd>=ROUNDS)return'';const dv=g.dv,P=pairs(g.rd);note(0,f,a);note(P[0][1],a,f);
   for(const[x,y]of P.slice(1)){const d=(x-y)*.17,u=goals(Math.max(.3,1.300+d)),v=goals(Math.max(.3,1.300-d));note(x,u,v);note(y,v,u)}
-  g.rd++;const res=f>a?'w':f<a?'l':'d',n=Team.award(res,0,{w:WIN[dv],d:Math.round(WIN[dv]*.3)});return(n?` +${n} poäng.`:'')+Team.gift()}
+  g.rd++;const res=f>a?'w':f<a?'l':'d',n=Team.award(res,0,{w:WIN[dv],d:Math.round(WIN[dv]*.3)},quit?0:undefined);return(n?` +${n} poäng.`:'')+Team.gift()}
 function fixture(){const g=D().lg,o=pairs(g.rd)[0][1],c=club(g.dv,o);return{club:c,level:clamp(g.dv*.5+(o-4)*.05,0,2)}}
 function settle(){ // säsongen är slut: priser och ny division
   const g=D().lg,pos=table().findIndex(r=>!r.i)+1,old=g.dv,pts=Math.round(PLACE[pos-1]*(1+old*.5)),to=clamp(old+(pos<=UP?1:pos>N-DOWN?-1:0),0,DIV.length-1),pack=pos===1?(old===DIV.length-1?2:1):pos===2?0:-1;
