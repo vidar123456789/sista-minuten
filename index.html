@@ -50,10 +50,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #shoot{right:20px;bottom:34px;width:104px;height:104px;background:#e0263cc7}
 #feint{right:128px;bottom:22px;width:76px;height:76px;font-size:17px}
 #feint.wait{opacity:.4}
+#lift{right:20px;bottom:152px;width:78px;height:78px;font-size:17px;background:#137a5cd9}
 #pass{right:110px;bottom:112px;width:80px;height:80px;font-size:19px;background:#2466d1c7}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border:3px solid #ffffff99;border-radius:50%;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#ffffffcc}
 body:not(.touch) .btn{display:none}
+#to{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:#fff;color:#22123a;font-weight:700;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
 #tag{position:fixed;left:0;top:0;padding:1px 8px;border-radius:4px;background:#22123ab3;font-size:15px;line-height:1.3;pointer-events:none;white-space:nowrap}
 #team{position:fixed;inset:0;background:#22123a;overflow-y:auto;display:flex;flex-direction:column;padding:10px 14px 14px;gap:10px}
 #team header{display:flex;align-items:center;gap:12px}
@@ -87,7 +89,7 @@ body:not(.touch) .btn{display:none}
 #tpack{min-height:44px;padding:0 16px;background:var(--hot)!important;color:var(--dark)!important}
 #bench{margin-top:12px;display:grid;gap:6px}#bench h3{margin:0;font-size:18px}
 #team .in,#team .sell{min-height:44px;font-size:16px;padding:0 10px;background:#ffffff26}#team .in{background:#fff;color:var(--dark)}.sell.sure{background:#e0263c!important;color:#fff!important}
-.packing #hud,.packing #radar,.packing #pause,.packing #tag,.packing #me,.packing .btn{display:none!important}
+.packing #hud,.packing #radar,.packing #pause,.packing #tag,.packing #to,.packing #me,.packing .btn{display:none!important}
 #pk{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;touch-action:none;text-align:center}
 #pk button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:#ffffff2b;color:#fff;font:800 20px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}
 #pk .in{background:#fff;color:var(--dark)}#pk .main{background:var(--hot);color:var(--dark)}#pk button:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}
@@ -140,10 +142,10 @@ body:not(.touch) .btn{display:none}
   <div id="hint" aria-live="polite"></div>
 </div>
 <button id="mute" aria-pressed="false" aria-label="Stäng av ljudet"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
-<canvas id="radar" hidden></canvas><i id="me" hidden></i><div id="tag" hidden></div><button id="pause" aria-label="Pausa" hidden><i></i></button>
+<canvas id="radar" hidden></canvas><i id="me" hidden></i><div id="tag" hidden></div><div id="to" hidden></div><button id="pause" aria-label="Pausa" hidden><i></i></button>
 <div id="stick" hidden><i></i></div>
 <button class="btn" id="feint" hidden>Finta</button>
-<button class="btn" id="pass" hidden>Passa</button>
+<button class="btn" id="pass" hidden>Passa</button><button class="btn" id="lift" hidden>Lyft</button>
 <button class="btn" id="shoot" hidden>Skjut</button>
 <div id="fade"></div>
 <div id="rep" hidden><div><b>Repris</b><span id="repTxt"></span></div><p id="repTip"></p></div><div id="wipe"></div>
@@ -386,8 +388,8 @@ let last=0,mark=0;function loop(t){requestAnimationFrame(loop);const gap=1000/ra
 
 // ---------- Styrning ----------
 let touch=matchMedia('(pointer:coarse)').matches,aimPtr=null,stickPtr=null,sx=0,sy=0,px=0,py=0;
-function touchUi(){document.body.classList.toggle('touch',touch);const m=MODE==='match';if(m)Match.buttons();else{$('shoot').hidden=$('feint').hidden=!isPlay();$('pass').hidden=true;$('feint').textContent='Finta'}
-  $('keys').innerHTML=(touch?[['Vänster tumme','Dra för att springa'],['Passa','Tryck kort. Håll in för att lyfta bollen'],['Dribbla','Ny fint framåt, åt sidan och bakåt'],['Skjut','Håll, dra för att sikta, släpp']]:[['W A S D','Spring'],['E','Passa. Håll in för att lyfta bollen'],['Mellanslag','Dribbla eller tackla'],['Håll mus','Sikta, släpp för att skjuta']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+function touchUi(){document.body.classList.toggle('touch',touch);const m=MODE==='match';if(m)Match.buttons();else{$('shoot').hidden=$('feint').hidden=!isPlay();$('pass').hidden=$('lift').hidden=true;$('feint').textContent='Finta'}
+  $('keys').innerHTML=(touch?[['Vänster tumme','Dra för att springa'],['Passa','Dra från knappen för att välja vem'],['Lyft','Dra dit du vill ha inlägget'],['Dribbla','Ny fint framåt, åt sidan och bakåt'],['Skjut','Håll, dra för att sikta, släpp']]:[['W A S D','Spring'],['E','Passa. Håll in och peka med musen på vem'],['Q','Lyft eller inlägg. Håll in och peka på var'],['Mellanslag','Dribbla eller tackla'],['Håll mus','Sikta, släpp för att skjuta']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 // rörelse räknas i förhållande till kameran, som tittar mot målet
 function move(x,y){const d=Math.hypot(P.x,P.z+3)||1,fx=-P.x/d,fz=-(P.z+3)/d;inp.x=fx*-y+-fz*x;inp.z=fz*-y+fx*x}
 let raw=[0,0];function stick(e){const s=$('stick');if(!e){stickPtr=null;s.hidden=true;raw=[0,0];return}let x=e.clientX-sx,y=e.clientY-sy;const l=Math.hypot(x,y),m=Math.min(1,l/50);if(l>50){x*=50/l;y*=50/l}s.hidden=false;s.style.left=sx+'px';s.style.top=sy+'px';s.firstElementChild.style.transform=`translate(${x}px,${y}px)`;raw=l<6?[0,0]:[x/50,y/50]}
@@ -395,18 +397,20 @@ function wish(){const k=inp.keys,x=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0
 function steer(){if(isPlay())move(...wish())}
 const _step=step;step=dt=>{if(!G.bot)steer();_step(dt)};
 function aimDown(e){if(aimPtr!==null||!(MODE==='match'?Match.aim():aim()))return;aimPtr=e.pointerId;px=e.clientX;py=e.clientY}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;touchUi()}if(MODE==='min'&&G.st==='end'&&!$('panel').hidden&&G.end>1.500)return start();if(MODE==='match'&&Match.skip())return;if(MODE==='match'?!Match.live():!isPlay())return;if(MODE==='match'&&e.button===2)return Match.passDown();
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;touchUi()}if(MODE==='min'&&G.st==='end'&&!$('panel').hidden&&G.end>1.500)return start();if(MODE==='match'&&Match.skip())return;if(MODE==='match'?!Match.live():!isPlay())return;if(MODE==='match'&&e.button===2){passPtr=e.pointerId;pX=e.clientX;pY=e.clientY;return Match.passDown(false,[pX,pY])}
   if(e.pointerType==='touch'&&e.clientX<innerWidth*.55){if(stickPtr===null){stickPtr=e.pointerId;sx=e.clientX;sy=e.clientY;stick(e)}}else if(e.button===0)aimDown(e);else return;try{cv.setPointerCapture(e.pointerId)}catch{}});
 $('shoot').addEventListener('pointerdown',e=>{e.preventDefault();aimDown(e);try{$('shoot').setPointerCapture(e.pointerId)}catch{}});
 $('feint').addEventListener('pointerdown',e=>{e.preventDefault();MODE==='match'?Match.trick():feint()});
-$('pass').addEventListener('pointerdown',e=>{e.preventDefault();try{$('pass').setPointerCapture(e.pointerId)}catch{}Match.passDown()});for(const t of['pointerup','pointercancel'])$('pass').addEventListener(t,()=>Match.passUp());
+let passPtr=null,pX=0,pY=0,mX=innerWidth/2,mY=innerHeight/2;const passEnd=(e,ok)=>{if(e.pointerId!==passPtr)return;passPtr=null;ok?Match.passUp():Match.passStop()};
+for(const id of['pass','lift']){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}passPtr=e.pointerId;pX=e.clientX;pY=e.clientY;Match.passDown(id==='lift')});}addEventListener('pointerup',e=>{if(e.button!==2)passEnd(e,true)});addEventListener('pointercancel',e=>passEnd(e,false));
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mX=e.clientX;mY=e.clientY}if(MODE==='match'&&(e.pointerId===passPtr||passPtr==='key'&&e.pointerType==='mouse'))Match.passMove(e.clientX-pX,e.clientY-pY,e.clientX,e.clientY)});
 addEventListener('pointermove',e=>{if(e.pointerId===stickPtr)stick(e);else if(e.pointerId===aimPtr){const k=touch?.042:.022,A=MODE==='match'?Match.sight:G;A.ax=clamp(A.ax+(e.clientX-px)*k,-5.500,5.500);A.ay=clamp(A.ay-(e.clientY-py)*k,.2,4);px=e.clientX;py=e.clientY}});
-addEventListener('pointerup',e=>{if(e.pointerId===stickPtr)stick(null);else if(e.pointerId===aimPtr){aimPtr=null;release()}else if(e.button===2&&MODE==='match')Match.passUp()});
+addEventListener('pointerup',e=>{if(e.pointerId===stickPtr)stick(null);else if(e.pointerId===aimPtr){aimPtr=null;release()}else if(e.button===2&&MODE==='match')passEnd(e,true)});
 addEventListener('pointercancel',e=>{if(e.pointerId===stickPtr)stick(null);else if(e.pointerId===aimPtr){aimPtr=null;release()}});
 function release(){MODE==='match'?Match.shoot():shoot()}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow')){if(MODE==='match'?Match.live():isPlay())e.preventDefault()}inp.keys[k]=true;if(e.repeat)return;if(MODE==='match'){if((k===' '||k==='enter'||k==='escape')&&Match.skip())return e.preventDefault();if(k===' ')Match.trick();if(k==='e')Match.passDown();if(k==='p'||k==='escape')Match.pause()}else if(k===' ')feint()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();inp.keys[k]=false;if(k==='e'&&MODE==='match')Match.passUp()});addEventListener('blur',()=>{inp.keys={}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow')){if(MODE==='match'?Match.live():isPlay())e.preventDefault()}inp.keys[k]=true;if(e.repeat)return;if(MODE==='match'){if((k===' '||k==='enter'||k==='escape')&&Match.skip())return e.preventDefault();if(k===' ')Match.trick();if((k==='e'||k==='q')&&passPtr===null){passPtr='key';passKey=k;pX=mX;pY=mY;Match.passDown(k==='q',[mX,mY])}if(k==='p'||k==='escape')Match.pause()}else if(k===' ')feint()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();inp.keys[k]=false;if(passPtr==='key'&&k===passKey){passPtr=null;if(MODE==='match')Match.passUp()}});let passKey='';addEventListener('blur',()=>{inp.keys={};passPtr=null;Match.passStop()});
 $('pause').onclick=()=>Match.pause();
 const lvUi=()=>[0,1,2].forEach(i=>$('lv'+i).setAttribute('aria-pressed',(store.lv??0)===i));[0,1,2].forEach(i=>$('lv'+i).onclick=()=>{store.lv=i;save();lvUi()});lvUi();
 const muteUi=()=>$('mute').setAttribute('aria-pressed',!!store.mute);$('mute').onclick=()=>{store.mute=!store.mute;save();muteUi()};
