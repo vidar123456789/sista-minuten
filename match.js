@@ -20,7 +20,7 @@ const hyp=Math.hypot,all=[],teams=[[],[]];
 const M={st:'off',own:null,ctl:null,recv:null,shot:null,kicker:null,kt:0,touch:0,score:[0,0],clock:0,half:0,t:0,yaw:Math.PI,swap:0,volley:0,head:0,wantPass:0,set:null,paused:false,stats:{shots:[0,0],poss:[0,0]},auto:false,pa:null,queue:null,label:0,target:null,off:[],line:[0,0],so:null,setT:0,penCam:false};
 const sight={ax:0,ay:1};
 const att=t=>t?1:-1,goalZ=t=>t?LEN:0,lvl=t=>t?M.lv:MATE;
-const SOL={id:0,n:'Solhamn',c:'#8a4bf0',ink:'#ffffff'},between=x=>{const a=LV[Math.floor(x)],b=LV[Math.ceil(x)],k=x%1;return Object.fromEntries(Object.keys(a).map(i=>[i,mix(a[i],b[i],k)]))};Object.assign(M,{lv:LV[0],level:0,foe:SOL,lg:null});
+const SOL={id:0,n:'Solhamn',c:'#8a4bf0',c2:'#ffd21f',pat:5,col:1,ink:'#ffffff'},between=x=>{const a=LV[Math.floor(x)],b=LV[Math.ceil(x)],k=x%1;return Object.fromEntries(Object.keys(a).map(i=>[i,mix(a[i],b[i],k)]))};Object.assign(M,{lv:LV[0],level:0,foe:{...SOL,kit:{pat:5,col:1,shirt:SOL.c,c2:SOL.c2,ink:SOL.ink,shorts:'#ffffff',sock:SOL.c,brand:'SOLHAMN'}},lg:null});
 const gap=(a,b)=>hyp(a.x-b.x,a.z-b.z);
 const foes=p=>teams[1-p.team];
 const nearest=(list,x,z,ok=()=>true)=>{let b=null,d=1e9;for(const p of list)if(ok(p)){const q=hyp(p.x-x,p.z-z);if(q<d){d=q;b=p}}return b};
@@ -35,8 +35,8 @@ const line=mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:
 const ab=(p,k)=>p.team||M.auto?0:(p.a?.[k]??3)-3;
 const RIVALS=['Moreau','Costa','Lund','Novak','Brandt','Silva','Okoro','Wolf','Rossi','Kane','Haas'];
 const skins=['#f2c39b','#c98a5e','#8a5636','#ffdcbc'],hairs=['#1b1326','#7a4a22','#d9a441','#5a2d14','#1b1326'],sign=i=>Team.kitId()+Team.names(i)+'/'+Team.look(i).seed;
-const foeName=i=>M.foe.id?Team.FOUND[(M.foe.id*13+i*5)%Team.FOUND.length]:RIVALS[i],foeSign=()=>M.foe.id+M.foe.c;
-function suit(t,i){const gk=i===0,[c,ink]=t?[M.foe.c,M.foe.ink]:Team.kit(),g=t?(League.near(c,'#ff6a2b')<.5?'#4fd66b':'#ff6a2b'):Team.keeper();return human({shirt:gk?g:c,shorts:t&&!gk&&League.near(c,'#ffffff')>.35?'#ffffff':'#22123a',sock:gk?g:c,skin:skins[(i*3+t)%4],hair:hairs[(i*2+t)%5],ink:gk?(t?'#ffffff':Team.inkOn(g)):ink,...(t||gk?{}:Team.suit()),n:String(i+1),glove:gk,team:t,seed:t*11+i,name:t?foeName(i):Team.names(i),...(t?M.foe.id?{brand:M.foe.n.toUpperCase(),...lookOf(100+M.foe.id*137+i*29)}:{}:Team.look(i))})}
+const foeName=i=>M.foe.id?Team.FOUND[(M.foe.id*13+i*5)%Team.FOUND.length]:RIVALS[i],foeSign=()=>M.foe.id+Shirt.code(M.foe.kit),foeKeeper=()=>['#ff6a2b','#4fd66b','#ff5fa8','#ffd21f'].find(k=>Shirt.main(M.foe.kit).every(q=>Shirt.near(k,q)>.5))||'#4fd66b';
+function suit(t,i){const gk=i===0,g=t?foeKeeper():Team.keeper();return human({shirt:g,shorts:'#22123a',sock:g,skin:skins[(i*3+t)%4],hair:hairs[(i*2+t)%5],ink:t?Shirt.inkFor(g):Team.inkOn(g),...(gk?{}:t?M.foe.kit:Team.suit()),n:String(i+1),glove:gk,team:t,seed:t*11+i,name:t?foeName(i):Team.names(i),...(t?M.foe.id?{brand:M.foe.n.toUpperCase(),...lookOf(100+M.foe.id*137+i*29)}:{}:Team.look(i))})}
 function dress(){for(const p of teams[1])if(p.worn!==foeSign()){Team.strip(p.h.r);p.h=suit(1,p.i);p.worn=foeSign()}
   for(const p of teams[0]){p.a=Team.skills(p.i);const w=sign(p.i);if(p.worn!==w){if(p.worn){Team.strip(p.h.r);p.h=suit(0,p.i)}p.worn=w}}}
 function build(){
@@ -58,7 +58,7 @@ function kickoff(team){endReplay();
   Object.assign(B,{x:0,y:BR,z:LEN/2,vx:0,vy:0,vz:0});Object.assign(M,{st:'play',shot:null,recv:null,set:null,off:[],penCam:false,volley:0,wantPass:0});cp.forEach(c=>c.y=-9);bulge(0,0,0);bulge(0,0,0,net2);G.net=0;
   give(c);M.set='kick';teams[1-team].forEach(p=>p.ready=1.800);if(team)setCtl(teams[0][9]);M.yaw=Math.PI;M.snap=true;sound('whistle');buttons();note(team?`Avspark för ${M.foe.n}`:touch?'Avspark. Passa för att starta':'Avspark. Passa med E för att starta',3)}
 function enter(fx){
-  M.lg=fx||null;M.level=fx?fx.level:store.lv??0;M.lv=between(M.level);let c=fx?fx.club:SOL;const own=Team.mainly(),gap1=k=>Math.min(...own.map(o=>League.near(k,o)));if(gap1(c.c)<.5){const alt=[['#eef1f6','#22123a'],['#ff7a1a','#22123a'],['#1f6fe0','#ffffff'],['#2b3040','#ffffff']],q=alt.find(a=>gap1(a[0])>.5)||alt[1];c={...c,c:q[0],ink:q[1]}}M.foe=c; // bortaställ om färgerna krockar
+  M.lg=fx||null;M.level=fx?fx.level:store.lv??0;M.lv=between(M.level);const c0=fx?fx.club:SOL,kit=League.strip(c0,Team.mainly()),c={...c0,kit,c:kit.shirt};M.foe=c; // bortaställ om färgerna krockar
   away(c);MODE='match';build();dress();hideMinute();show(true);Object.assign(M,{score:[0,0],clock:0,half:0,paused:false,so:null,set:null,off:[],calls:{off:[0,0],foul:[0,0],pen:[0,0]},stats:{shots:[0,0],poss:[0,0]}});$('panel').hidden=true;$('row').hidden=true;$('radar').hidden=$('pause').hidden=false;score();kickoff(0)}
 const away=c=>{$('awayName').textContent=c.n.slice(0,3).toUpperCase();$('awayName').style.borderRightColor=c.c};
 function leave(){endReplay();$('shoot').textContent='Skjut';away(SOL);$('me').hidden=$('tag').hidden=true;M.st='off';M.so=M.set=null;M.penCam=false;M.paused=false;show(false);for(const r of[ctlRing,passRing,warn,land,landDot,line])r.visible=false;$('to').hidden=true;M.pa=M.queue=null;$('radar').hidden=$('pause').hidden=true;$('fade').classList.remove('on')}

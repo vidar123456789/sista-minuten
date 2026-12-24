@@ -74,7 +74,7 @@ const canKit=o=>kitsAll().some(k=>Shirt.code(k)===Shirt.code(o))?'own':T.own.len
 function buyKit(o){if(canKit(o))return false;T.pts-=Shirt.PAT[o.pat].price;T.own.push({...o});T.kit=FREE.length+T.own.length-1;changed();return true}
 function useKit(i){if(!kitsAll()[i])return false;T.kit=i;changed();return true}
 function dropKit(i){const j=i-FREE.length;if(!T.own[j])return;T.own.splice(j,1);if(T.kit===i)T.kit=0;else if(T.kit>i)T.kit--;changed()}
-const mainly=()=>{const k=kitNow();return[1,2,3,4,6].includes(k.pat)?[k.shirt,k.c2]:[k.shirt]},keeper=()=>['#23c4b4','#ff5fa8','#b6f23c'].find(c=>kitNow().shirt&&mainly().every(k=>Shirt.near(c,k)>.45))||'#ff7a1a';
+const mainly=()=>Shirt.main(kitNow()),keeper=()=>['#23c4b4','#ff5fa8','#b6f23c'].find(c=>kitNow().shirt&&mainly().every(k=>Shirt.near(c,k)>.45))||'#ff7a1a';
 // två tryck för att sälja, så att ingen stjärna försvinner av misstag
 function sellBtn(c,done){const b=el('button','sell'),txt=`Sälj ${RAR[c.r].sell} p`;let t=0;b.type='button';b.textContent=txt;b.onclick=()=>{if(!t){b.textContent='Säker?';b.classList.add('sure');t=setTimeout(()=>{t=0;b.textContent=txt;b.classList.remove('sure')},2500);return}clearTimeout(t);if(sell(c.id)){sound('coin');done()}};return b}
 

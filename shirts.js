@@ -31,6 +31,13 @@ const PAT=[
  {n:'Blixtar',price:900,body:(x,o)=>{bolt(x,o,338,520,1.250);bolt(x,o,MID+4,560,1.350);bolt(x,o,488,520,1.250,1)},arm:(x,o)=>{x.save();x.translate(268,380);x.rotate(Math.PI/2);bolt(x,o,0,0,.52);bolt(x,o,-62,0,.46);bolt(x,o,62,0,.46);x.restore()}},
  {n:'Hexagon',price:1200,body:(x,o)=>{const g=x.createLinearGradient(0,400,0,690);g.addColorStop(0,o.shirt);g.addColorStop(1,blend(o.shirt,'#000000',.4));F(x,g,X0,Y0,300,400);hexes(x,o,X0,Y0,299,379,9,(a,b)=>Math.min(1,Math.max(.10,(b-455)/190)))},arm:(x,o,s)=>hexes(x,o,205,240,140,265,5+s,a=>Math.min(1,Math.max(0,(318-a)/80)))},
  {n:'Norrsken',price:1600,body:(x,o)=>aurora(x,o,X0,Y0,299,379,12),arm:(x,o,s)=>aurora(x,o,200,240,150,265,40+s)}];
+// färgerna som syns mest på tröjan, och en läsbar sifferfärg till dem
+const main=o=>[1,2,3,4,6,7,8,9,11].includes(o.pat)?[o.shirt,o.c2]:[o.shirt],light=c=>{const p=rgb(c);return(p[0]*.3+p[1]*.59+p[2]*.11)/255},con=(a,b)=>Math.abs(light(a)-light(b))+near(a,b)*.2;
+const inkFor=(a,b=a)=>{const d=k=>Math.min(con(k,a),con(k,b));return['#ffffff','#22123a'].sort((p,q)=>d(q)-d(p)).concat('#ffd21f','#e0263c').find(k=>d(k)>.4)||(d('#e0263c')>d('#ffd21f')?'#e0263c':'#ffd21f')};
+// motståndarnas ställ: byter färg om det liknar vårt, men behåller mönstret
+function away(o,own){const far=(k,l)=>l.every(q=>near(k,q)>.5),alt=['#eef1f6','#ff7a1a','#1f6fe0','#2b3040'],c=far(o.shirt,own)?o.shirt:alt.find(k=>far(k,own))||alt[1],two=main(o).length>1;
+  const c2=[o.c2,'#ffffff','#22123a','#ffd21f','#b6f23c','#1f6fe0'].find(k=>near(k,c)>.5&&(!two||far(k,own.slice(0,1))))||'#22123a';
+  return{...o,shirt:c,c2,ink:inkFor(c,two?c2:c),sock:c,shorts:near(c,'#ffffff')>.35?'#ffffff':'#22123a'}}
 const pat=o=>PAT[o.pat]||PAT[0],trim=o=>pat(o).swap?o.shirt:o.c2||o.ink;
 // kanten där ärmen är sydd i kroppen
 const seam=x=>{x.beginPath();x.moveTo(200,240);x.lineTo(296,240);x.quadraticCurveTo(372,380,296,506);x.lineTo(200,506);x.closePath()};
@@ -39,19 +46,19 @@ function paint(x,o,skin){const p=pat(o);
   for(const s of[0,1]){x.save();if(s){x.translate(823,0);x.scale(-1,1)}seam(x);x.clip();x.beginPath();x.rect(o.glove?222:214,245,140,256);x.clip();F(x,o.shirt,200,240,150,270);p.arm?.(x,o,s);if(!o.glove)F(x,trim(o),214,245,14,256);x.restore()}
   x.strokeStyle=trim(o);x.lineWidth=9;if(o.col){x.fillStyle=skin||'#caa27f';x.beginPath();x.moveTo(377,398);x.lineTo(MID,452);x.lineTo(446,398);x.fill();x.lineJoin='miter';x.beginPath();x.moveTo(374,392);x.lineTo(MID,454);x.lineTo(449,392);x.stroke();x.beginPath();x.ellipse(MID,393,37,24,0,Math.PI,0);x.stroke()}else{x.beginPath();x.ellipse(MID,393,37,24,0,0,7);x.stroke()}}
 // kontur runt siffror och namn när mönstret annars gör dem svåra att läsa
-function rim(o){const a=near(o.ink,o.shirt);if(!o.pat&&a>.45)return'';const b=o.pat>1?near(o.ink,o.c2):0,c=b>a?o.c2:o.shirt;if(Math.max(a,b)>.75)return c;return near(o.ink,'#ffffff')>near(o.ink,'#20242c')?'#ffffff':'#20242c'}
+function rim(o){const a=con(o.ink,o.shirt);if(!o.pat&&a>.3)return'';const b=o.pat>1?con(o.ink,o.c2):0,c=b>a?o.c2:o.shirt;if(Math.max(a,b)>.55)return c;return light(o.ink)<.5?'#ffffff':'#20242c'}
 
 // ---------- Liten bild av tröjan till knapparna ----------
-function icon(cv,o){const x=cv.getContext('2d'),W=cv.width,p=pat(o);x.setTransform(W/100,0,0,W/100,0,0);x.clearRect(0,0,100,100);
+function icon(cv,o,plain){const x=cv.getContext('2d'),W=cv.width,p=pat(o);x.setTransform(W/100,0,0,W/100,0,0);x.clearRect(0,0,100,100);
   const sleeve=s=>{x.save();if(s){x.translate(100,0);x.scale(-1,1)}x.beginPath();x.moveTo(30,11);x.lineTo(2,42);x.lineTo(17,55);x.lineTo(27,45);x.lineTo(32,30);x.closePath();x.clip();x.translate(30,24);x.rotate(-.83);x.scale(.34,.3);x.translate(-330,-385);F(x,o.shirt,180,200,200,350);p.arm?.(x,o,s);F(x,trim(o),200,200,22,350);x.restore();x.save();if(s){x.translate(100,0);x.scale(-1,1)}x.strokeStyle='#ffffff4d';x.lineWidth=1.200;x.beginPath();x.moveTo(27,13);x.lineTo(2,42);x.lineTo(17,55);x.lineTo(26,46);x.stroke();x.restore()};sleeve(0);sleeve(1);
   const body=()=>{x.beginPath();x.moveTo(37,8);x.quadraticCurveTo(50,o.col?34:19,63,8);x.lineTo(73,13);x.lineTo(74,45);x.lineTo(75,95);x.lineTo(25,95);x.lineTo(26,45);x.lineTo(27,13);x.closePath()};
   x.save();body();x.clip();x.translate(25,8);x.scale(50/268,87/290);x.translate(-277,-385);F(x,o.shirt,X0,Y0,300,400);p.body?.(x,o);x.restore();
   x.strokeStyle=trim(o);x.lineWidth=3.500;x.beginPath();x.moveTo(37,8);if(o.col){x.lineTo(50,24);x.lineTo(63,8)}else x.quadraticCurveTo(50,19,63,8);x.stroke();
   x.strokeStyle='#ffffff4d';x.lineWidth=1.200;body();x.stroke();
-  const r=rim(o);x.font='800 26px "Saira Condensed","Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(r){x.strokeStyle=r;x.lineWidth=5;x.strokeText('10',50,52)}x.fillStyle=o.ink;x.fillText('10',50,52);return cv}
+  if(plain)return cv;const r=rim(o);x.font='800 26px "Saira Condensed","Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(r){x.strokeStyle=r;x.lineWidth=5;x.strokeText('10',50,52)}x.fillStyle=o.ink;x.fillText('10',50,52);return cv}
 
 // ---------- Sparformat ----------
 const PARTS=['shirt','c2','ink','shorts','sock'],code=o=>[o.pat,o.col,...PARTS.map(k=>o[k].slice(1)),o.brand].join('|');
 const clean=s=>String(s??'').replace(/[|\s]+/g,' ').trim().slice(0,14).toUpperCase();
 function read(s){const a=String(s).split('|');if(a.length<8||!PAT[+a[0]]||!a.slice(2,7).every(c=>/^[0-9a-f]{6}$/.test(c)))return null;const o={pat:+a[0],col:a[1]==='1'?1:0};PARTS.forEach((k,i)=>o[k]='#'+a[i+2]);o.brand=clean(a.slice(7).join(' '))||'KAFFE NORR';return o}
-return{COLORS,PAT,PARTS,near,blend,paint,rim,icon,code,read,clean}})();
+return{main,inkFor,away,COLORS,PAT,PARTS,near,blend,paint,rim,icon,code,read,clean}})();
