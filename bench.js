@@ -28,5 +28,7 @@ function open(o){S=o;sel=o.must??-1;document.activeElement?.blur?.();render();$(
 function back(){if(sel>=0&&S.must!=null)return choose(bench(sel)[0]);if(sel>=0){sel=-1;return render()}close()}
 function close(){document.activeElement?.blur?.();$('bt').hidden=true;const f=S.done;S=null;f()}
 $('btBack').onclick=back;$('bt').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')back()});
-return{eleven,bench,open,JUNIOR}
+// mot en kompis stannar inte matchen: skärmen ritas om när ett byte görs, och stängs när halvleken tar slut eller börjar
+const redraw=()=>{if(S)render()},shut=()=>{if(S)close()};
+return{eleven,bench,open,redraw,shut,JUNIOR}
 })();

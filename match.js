@@ -35,7 +35,7 @@ const TURN=['vx','vz','bx','bz','lx','lz','px','pz','ox','oz'],OWNED=['ctl','swa
 function flip(){const d=M.duo,u=d.u;d.flip=!d.flip;const s=d.flip?Math.PI:-Math.PI;
   for(const p of all){p.team^=1;p.x=-p.x;p.z=LEN-p.z;for(const k of TURN)p[k]=-p[k];p.dir+=s;p.hx=-p.hx;if(p.gk)p.side=-p.side}teams.reverse();windT.reverse();
   B.x=-B.x;B.z=LEN-B.z;B.vx=-B.vx;B.vz=-B.vz;M.sx=-(M.sx||0);M.sz=-(M.sz||0);M.rx=-(M.rx||0);M.rz=LEN-(M.rz||0);M.touch^=1;if(M.shot)M.shot.team^=1;
-  for(const a of[M.score,M.stats.shots,M.stats.poss,...Object.values(M.calls)])a.reverse();for(const k of OWNED)[M[k],u[k]]=[u[k],M[k]];[inp.x,u.inp.x]=[-u.inp.x,-inp.x];[inp.z,u.inp.z]=[-u.inp.z,-inp.z]}
+  for(const a of[M.score,M.stats.shots,M.stats.poss,...Object.values(M.calls),...(M.so?[M.so.s,M.so.k]:[])])a.reverse();if(M.so)M.so.turn^=1;for(const k of OWNED)[M[k],u[k]]=[u[k],M[k]];[inp.x,u.inp.x]=[-u.inp.x,-inp.x];[inp.z,u.inp.z]=[-u.inp.z,-inp.z]}
 function as1(f){if(M.duo.flip){flip();try{return f()}finally{flip()}}
   const k={snap:M.snap,yaw:M.yaw,own:M.own,t:M.t,ax:sight.ax,ay:sight.ay},aiming=M.st==='aim';if(aiming)M.st='play';flip();
   try{return f()}finally{flip();M.yaw=k.yaw;M.snap=k.snap;sight.ax=k.ax;sight.ay=k.ay;if(M.st==='play')M.t=k.t;if(aiming){if(M.st==='play'&&M.own===k.own)M.st='aim';else{aimPtr=null;M.snap=true;say('')}}buttons()}}
@@ -76,11 +76,12 @@ const RIVALS=['Moreau','Costa','Lund','Novak','Brandt','Silva','Okoro','Wolf','R
 const skins=['#f2c39b','#c98a5e','#8a5636','#ffdcbc'],hairs=['#1b1326','#7a4a22','#d9a441','#5a2d14','#1b1326'],nm=i=>M.sq?.[i]?.n??Team.names(i),noOf=(t,i)=>teams[t][i]?.no??i+1,sign=i=>Team.kitId()+nm(i)+'/'+M.sq[i].id+'/'+noOf(0,i);
 const foeName=(i,id=M.foe.id)=>id?Team.FOUND[(id*13+i*5)%Team.FOUND.length]:RIVALS[i],fn=i=>{if(M.foe.names)return M.foe.names[i];const k=teams[1][i]?.alt;return k?Team.FOUND[(M.foe.id*13+k*5)%Team.FOUND.length]:foeName(i)},foeSign=()=>M.foe.id+Shirt.code(M.foe.kit)+(M.foe.names||'')+(M.foe.sq?.map(c=>c.id)||''),foeKeeper=()=>League.keeperOf(M.foe.kit);
 function suit(t,i){const gk=i===0,g=t?foeKeeper():Team.keeper();return human({shirt:g,shorts:'#22123a',sock:g,skin:skins[(i*3+t)%4],hair:hairs[(i*2+t)%5],ink:t?Shirt.inkFor(g):Team.inkOn(g),...(gk?{}:t?M.foe.kit:Team.suit()),n:String(noOf(t,i)),glove:gk,team:t,seed:t*11+i,name:t?fn(i):nm(i),...(t?M.foe.id?{brand:M.foe.n.toUpperCase(),...lookOf(100+M.foe.id*137+(teams[1][i]?.alt||i)*29)}:M.foe.sq?lookOf(M.foe.sq[i].id):{}:lookOf(M.sq[i].id))})}
+const even=gk=>gk?{react:5,reach:5}:{pace:5,shot:5,pass:5,def:5,drib:5}; // lika bra lag
 function dress(){foeSkills();for(const p of teams[1])if(p.worn!==foeSign()){Team.strip(p.h.r);p.h=suit(1,p.i);p.worn=foeSign()}
   const lay=Team.layout();for(const p of teams[0]){[p.u,p.v]=lay[p.i];p.a=Team.skillsOf(M.sq[p.i],p.i);const w=sign(p.i);if(p.worn!==w){if(p.worn){Team.strip(p.h.r);p.h=suit(0,p.i)}p.worn=w}}
   // mot en kompis: kompisens egen formation och egna spelare. "Lika bra lag" ger alla samma egenskaper
   const f=M.foe,own=f.sq&&!M.duo?.eq;for(const p of teams[1]){[p.u,p.v]=f.sq?Team.FORMS[f.fo].f[p.i]:FORM[p.i];if(M.duo){p.star=null;if(own)p.a=Team.skillsOf(f.sq[p.i],p.i,f.fo)}}
-  if(M.duo&&!own)for(const p of all)p.a=p.gk?{react:5,reach:5}:{pace:5,shot:5,pass:5,def:5,drib:5}}
+  if(M.duo&&!own)for(const p of all)p.a=even(p.gk)}
 function build(){
   if(all.length)return;
   for(let t=0;t<2;t++)FORM.forEach(([u,v],i)=>{const gk=i===0;
@@ -120,7 +121,7 @@ function whistleOff(){
   else{const[a,b]=M.score,won=prize(real()?Team.award(a>b?'w':a<b?'l':'d'):0);if(a===b)return openPanel({head:'Oavgjort',txt:`${a}–${b}.${won} ${stats()}`,a:'Avgör på straffar',af:shootout,b:'Meny',bf:mainMenu});if(a>b){G.cheer=1;party(M.ctl)}openPanel({head:a>b?'Seger!':a<b?'Förlust':'Oavgjort',txt:`${a}–${b}.${won} ${stats()}`,a:'Ny match',af:enter,b:'Meny',bf:mainMenu,...teamBtn})}}
 function second(){M.half=1;M.clock=0;for(const p of all)p.en=Math.min(1,p.en+TIRED.rest);$('panel').hidden=true;kickoff(1)}
 function pause(){if(M.duo){if(MODE==='match'&&M.st!=='half'&&M.st!=='full')Online.menu();return}if(!live()||M.paused)return;M.paused=true;aimPtr=null;stick(null);if(M.st==='aim')M.st='play';openPanel({head:'Paus',txt:`${M.score.join('–')}. ${stats()}`,a:'Fortsätt',af:()=>{M.paused=false;$('panel').hidden=true},...subBtn(),...quit()});$('keys').hidden=false}
-const left=()=>SUBS-M.subs[0]-M.plan.length,subBtn=()=>({c:`Byten (${left()} kvar)`,cf:()=>{$('panel').hidden=true;Subs.open({done:()=>{if(M.set&&M.st==='play'){changes();buttons()}$('go3').textContent=subBtn().c;$('panel').hidden=false}})}});
+const left=()=>SUBS-M.subs[0]-M.plan.length,subBtn=()=>({c:`Byten (${left()} kvar)`,cf:()=>{$('panel').hidden=true;Subs.open({done:()=>{if(M.duo?.guest||M.set&&M.st==='play'){changes();buttons()}$('go3').textContent=subBtn().c;$('panel').hidden=false}})}});
 const live=()=>MODE==='match'&&(M.st==='play'||M.st==='aim')&&!M.paused;
 function dead(label,fn){M.hold=0;if(M.st==='aim'){aimPtr=null}M.st='dead';M.off=[];M.t=0;M.after=M.duo?.flip?()=>as1(fn):fn;M.shot=null;M.recv=null;note(()=>label);sound('whistle');buttons()}
 function clearRoom(x,z,team,r=8){for(const p of all)if(p.team!==team&&!p.gk){const d=hyp(p.x-x,p.z-z)||1;if(d<r){p.x=clamp(x+(p.x-x)/d*r,-HW+1,HW-1);p.z=clamp(z+(p.z-z)/d*r,1,LEN-1)}}}
@@ -170,10 +171,14 @@ function stopFor(p){M.hurt=null;if(p.out||p.gk)return;const t=M.own?M.own.team:M
 function sendOff(p){Object.assign(p,{out:true,st:'out',x:500,z:LEN/2,vx:0,vz:0,burst:0,push:0,hit:null,safe:0});p.h.r.visible=false;if(M.recv===p)M.recv=null;if(M.ctl===p)setCtl(nearest(teams[0],B.x,B.z,o=>!o.gk&&!o.out))}
 function toast(t,out,inn){const e=document.createElement('p'),s=document.createElement('s'),b=document.createElement('b');e.style.setProperty('--c',t?M.foe.c:Team.kit()[0]);s.textContent=out+' ut';b.textContent=inn?inn+' in':'ingen in';e.append(s,', ',b);$('byt').append(e);setTimeout(()=>e.remove(),4200)}
 const fresh=p=>{Object.assign(p,{en:1,yc:0,tip:false,heavy:0,st:'run',t:0,burst:0,push:0,hit:null});Team.strip(p.h.r);p.h=suit(p.team,p.i)};
-function subIn(i,c){const p=teams[0][i],o=M.sq[i];if(p.out||M.subs[0]>=SUBS||M.gone.has(c.id)||M.sq.some(q=>q.id===c.id))return false;M.gone.add(o.id);M.sq[i]=c;if(!M.log.on.includes(c.id))M.log.on.push(c.id);p.no=11+ ++M.subs[0];p.a=Team.skillsOf(c,i);fresh(p);p.worn=sign(i);toast(0,o.n,c.n);return true}
+function subIn(i,c){const p=teams[0][i],o=M.sq[i];if(p.out||M.subs[0]>=SUBS||M.gone.has(c.id)||M.sq.some(q=>q.id===c.id))return false;M.gone.add(o.id);M.sq[i]=c;if(!M.log.on.includes(c.id))M.log.on.push(c.id);p.no=11+ ++M.subs[0];p.a=M.duo?.eq?even(p.gk):Team.skillsOf(c,i);fresh(p);p.worn=sign(i);toast(0,o.n,c.n);return true}
 function swapFoe(p){if(M.subs[1]>=SUBS)return false;const o=fn(p.i);p.alt=11+M.subs[1]++;p.no=p.alt+1;p.star=null;p.a=foeA(p.i,null);fresh(p);p.worn='bytt';toast(1,o,fn(p.i));return true}
+// kompisens byte. Laget kopieras, så att nästa match börjar med samma elva igen
+function subFoe(i,c){const d=M.duo,p=teams[1][i],f=M.foe,gone=d.gone??=new Set();if(M.subs[1]>=SUBS||gone.has(c.id)||f.sq.some(q=>q.id===c.id))return false;const o=fn(i);gone.add(f.sq[i].id);f.sq=[...f.sq];f.names=[...f.names];f.sq[i]=c;f.names[i]=c.n;p.no=11+ ++M.subs[1];p.a=d.eq?even(p.gk):Team.skillsOf(c,i,f.fo);fresh(p);p.worn='bytt';toast(1,o,c.n);return true}
 // när spelet står stilla: dina valda byten, och motståndarna byter ut trötta spelare i andra halvlek
-function changes(){if(M.so||M.duo)return;const list=M.plan;M.plan=[];for(const q of list)subIn(q.i,q.c);
+function changes(){const d=M.duo;if(M.so)return;if(d?.guest)return Online.plan();if(d?.flip)return as1(changes);const list=M.plan;M.plan=[];
+  if(d){const n=d.done.length;for(const q of list)if(subIn(q.i,q.c))d.done.push({...q,t:0});for(const q of d.plan.splice(0))if(subFoe(q.i,q.c))d.done.push({...q,t:1});if(d.done.length>n)Online.lag();return Subs.redraw()} // t: 1 är gästens eget lag
+  for(const q of list)subIn(q.i,q.c);
   if(M.half&&M.clock>HALF*.25&&M.subs[1]<3){const p=teams[1].filter(p=>!p.gk&&!p.out).sort((a,b)=>a.en-a.yc*.1-(b.en-b.yc*.1))[0];if(p&&p.en<.62&&Math.random()<.6)swapFoe(p)}}
 // kort och skador avgörs innan spelet börjar om. Din skadade spelare väljer du ersättare för.
 function aftermath(go){$('kort').hidden=true;const r=M.red,p=M.inj;M.red=M.inj=M.hurt=null;if(r)sendOff(r);if(!p||p.out)return go();
@@ -197,9 +202,9 @@ function penalty(t){
   if(!M.auto){if(t||duo())ctlTo(teams[1-t][0]);M.penCam=!!(t^(M.duo?.flip?1:0));note(v=>v!==t?finger(v)?'Dra åt det håll du vill kasta dig':'Håll A eller D åt det håll du vill kasta dig':finger(v)?'Straff! Håll Skjut, sikta och släpp':'Straff! Håll musknappen, sikta och släpp',4)}buttons()}
 // straffläggning när matchen slutar lika
 function shootout(){M.so={s:[0,0],k:[0,0],turn:0};M.st='play';$('panel').hidden=true;score();penalty(0);M.snap=true}
-function nextPen(){
+function nextPen(){if(M.duo?.flip)return as1(nextPen);
   const q=M.so,[a,b]=q.s,[i,j]=q.k,done=i>=5&&j>=5?i===j&&a!==b:a>b+Math.max(0,5-j)||b>a+Math.max(0,5-i);
-  if(done){M.st='full';M.set=null;M.penCam=false;const w=a>b;if(w){G.cheer=1;party(teams[0][9])}buttons();openPanel({head:w?'Seger på straffar!':'Förlust på straffar',txt:`${M.score.join('–')}, ${a}–${b} på straffar.${prize(real()?Team.pens(w):0)}`,a:'Ny match',af:enter,b:'Meny',bf:mainMenu,...teamBtn});return}
+  if(done){M.st='full';M.set=null;M.penCam=false;if(M.duo){sound('whistle');buttons();return Online.report()}const w=a>b;if(w){G.cheer=1;party(teams[0][9])}buttons();openPanel({head:w?'Seger på straffar!':'Förlust på straffar',txt:`${M.score.join('–')}, ${a}–${b} på straffar.${prize(real()?Team.pens(w):0)}`,a:'Ny match',af:enter,b:'Meny',bf:mainMenu,...teamBtn});return}
   q.turn=i>j?1:0;penalty(q.turn);M.snap=true}
 function missed(t){if(M.st!=='play')return;M.so.k[M.so.turn]++;score();dead(t,nextPen)}
 
@@ -420,7 +425,8 @@ function step2(real){
   if(live()&&M.own&&!M.own.gk&&!frozen()){const o=M.own,k=teams[1-o.team][0];if(k.st==='run'&&gap(k,o)<1.250){if(o.safe>0){k.st='beat';k.t=1.200;k.side=Math.sign(k.x-o.x)||1}else{if(M.st==='aim'){M.st='play';aimPtr=null}note('Målvakten tog den');give(k)}}}
   carry(dt);if(!M.own)roll2(dt);
   if(M.hurt&&(M.st==='play'||M.st==='aim')&&!M.shot&&!M.set)stopFor(M.hurt);
-  if(M.ctl&&!M.auto&&!M.bot&&!M.duo&&on&&M.ctl.en<.3&&!M.ctl.tip&&M.label<0){M.ctl.tip=true;note(`${nm(M.ctl.i)} är trött. Byt i pausmenyn`,2.200)}}
+  if(on)tired()}
+function tired(){const p=M.ctl;if(p&&!M.auto&&!M.bot&&!M.so&&p.en<.3&&!p.tip&&M.label<0&&left()>0){p.tip=true;note(`${nm(p.i)} är trött. Byt i ${M.duo?'menyn':'pausmenyn'}`,2.200)}}
 function carry(dt){const p=M.own;if(!p)return;const ox=B.x,oz=B.z,v=hyp(p.vx,p.vz);
   if(p.gk){B.x=mix(B.x,p.x+Math.sin(p.dir)*.38,ease(18,dt));B.z=mix(B.z,p.z+Math.cos(p.dir)*.38,ease(18,dt));B.y=mix(B.y,1.150,ease(14,dt))}
   else{const f=.68+Math.max(0,Math.sin(p.h.ph*2))*.24*Math.min(1,v/5),k=ease(p.burst>0?26:15,dt);B.x=mix(B.x,p.x+Math.sin(p.dir)*f,k);B.z=mix(B.z,p.z+Math.cos(p.dir)*f,k);B.y=mix(B.y,BR,ease(12,dt));roll(B.x-ox,B.z-oz)}
@@ -595,5 +601,5 @@ const ST={yaw:Math.PI,at:null,turn:false};
 function steer2(dt){const[x,y]=wish();if(hyp(x,y)<.12||M.snap){ST.yaw=M.yaw;ST.at=null}else{const a=Math.atan2(y,x);if(ST.at===null){ST.at=a;ST.yaw=M.yaw;ST.turn=false}if(Math.abs(wrap(a-ST.at))>.35)ST.turn=true;if(ST.turn){ST.at=a;ST.yaw+=wrap(M.yaw-ST.yaw)*ease(9,dt);if(Math.abs(wrap(M.yaw-ST.yaw))<.04)ST.turn=false}}
   const fx=Math.sin(ST.yaw),fz=Math.cos(ST.yaw);inp.x=fx*-y-fz*x;inp.z=fz*-y+fx*x}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-return{TIRED,HURT,left,changes,subIn,swapFoe,stopFor,judge,sendOff,aftermath,nm,man,solhamn:()=>League.strip(SOL,Team.mainly()),starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);if(M.duo?.guest)return Online.step(dt);step2(dt);if(M.duo)Online.tick(dt)},remote,second,SETAIM,kit:{ab,score,party,carry,USER,DEF,pace:p=>(1+ab(p,'pace')*.027)*(1-TIRED.slow*fat(p))},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,DUEL,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
+return{TIRED,HURT,left,changes,subIn,subFoe,subBtn,tired,swapFoe,stopFor,judge,sendOff,aftermath,nm,man,solhamn:()=>League.strip(SOL,Team.mainly()),starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);if(M.duo?.guest)return Online.step(dt);step2(dt);if(M.duo)Online.tick(dt)},remote,second,SETAIM,kit:{ab,score,party,carry,USER,DEF,pace:p=>(1+ab(p,'pace')*.027)*(1-TIRED.slow*fat(p))},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,DUEL,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
 })();
