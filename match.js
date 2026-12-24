@@ -8,7 +8,7 @@ const USER={ball:7.1,free:7.6}; // spelarens fart med och utan boll
 // finter: andel av farten man redan har. Aldrig över 1, så en fint byter riktning och lurar motståndaren men ger ingen fart
 const TRICK={step:.94,cut:.96,spin:.85,min:4.2,safe:.3,rest:.65}; // safe: så länge efter finten missar en tackling
 const LV=[                      // motståndet: fart, beslutstid, tacklingsvila, siktfel, målvakt, finter
-  {run:6.100,think:.62,rest:2.300,err:1.500,react:.3,pow:.8,trick:.6},
+  {run:6.100,think:.62,rest:2.300,err:1.500,react:.25,pow:.88,trick:.6},
   {run:6.600,think:.52,rest:1.800,err:1.400,react:.23,pow:.92,trick:1.300},
   {run:7.050,think:.32,rest:1.050,err:1.050,react:.17,pow:1.020,trick:2.200}];
 const MATE={run:6.700,think:.4,rest:2.200,err:1,react:.16,pow:1.120,trick:1.200};
@@ -18,7 +18,7 @@ const FORM=[[0,.02],[-.64,.2],[-.22,.16],[.22,.16],[.64,.2],[-.36,.4],[0,.34],[.
 
 const hyp=Math.hypot,all=[],teams=[[],[]];
 const M={st:'off',own:null,ctl:null,recv:null,shot:null,kicker:null,kt:0,touch:0,score:[0,0],clock:0,half:0,t:0,yaw:Math.PI,swap:0,volley:0,head:0,wantPass:0,set:null,paused:false,stats:{shots:[0,0],poss:[0,0]},auto:false,pa:null,queue:null,label:0,target:null,off:[],line:[0,0],so:null,setT:0,penCam:false};
-const sight={ax:0,ay:1};
+const sight={ax:0,ay:1},READ=.05; // målvaktens kortaste reaktionstid när han hunnit läsa skottet
 const att=t=>t?1:-1,goalZ=t=>t?LEN:0,lvl=t=>t?M.lv:MATE;
 const SOL={id:0,n:'Solhamn',c:'#8a4bf0',c2:'#ffd21f',pat:5,col:1,ink:'#ffffff'},between=x=>{const a=LV[Math.floor(x)],b=LV[Math.ceil(x)],k=x%1;return Object.fromEntries(Object.keys(a).map(i=>[i,mix(a[i],b[i],k)]))};Object.assign(M,{lv:LV[0],level:0,foe:{...SOL,kit:{pat:5,col:1,shirt:SOL.c,c2:SOL.c2,ink:SOL.ink,shorts:'#ffffff',sock:SOL.c,brand:'SOLHAMN'}},lg:null});
 const gap=(a,b)=>hyp(a.x-b.x,a.z-b.z);
@@ -180,9 +180,9 @@ function crossTo(p,o,x,z,err){const d0=hyp(x-B.x,z-B.z)||1;x+=rnd(-err,err)*d0*.
 function userPass(lob,q){if(M.set==='kick'&&M.own===M.ctl&&M.own)return kickPass(M.ctl);const p=M.ctl;if(!p||M.own!==p||M.set==='pen')return;const err=passErr(p);if(q?.drag){const t=pick(p,q);if(t)t.free?crossTo(p,t.o,t.x,t.z,err):passTo(p,t.o,q.lob,err);return}const t=userTarget(p,lob);if(t)passTo(p,t.o,lob||M.set==='corner',passErr(p))}
 function shotAt(p,tx,ty,v=CFG.shot){
   const pen=M.set==='pen',gz=goalZ(p.team),d=hyp(tx-B.x,gz-B.z),T=Math.max(.12,d/v);strike(p,(tx-B.x)/T,(ty-B.y+.5*GRAV*T*T)/T,(gz-B.z)/T);M.shot={team:p.team};M.recv=null;M.stats.shots[p.team]++;sound('kick');
-  const k=teams[1-p.team][0],L=lvl(1-p.team),tk=(k.z-B.z)/B.vz;k.st='read';k.t=L.react*(1-ab(k,'react')*.07)+rnd(0,.08);k.hx=B.x+B.vx*tk;k.hy=Math.max(BR,B.y+B.vy*tk-.5*GRAV*tk*tk);
+  const k=teams[1-p.team][0],L=lvl(1-p.team),tk=(k.z-B.z)/B.vz;k.st='read';k.t=L.react*(1-ab(k,'react')*.07)+rnd(0,.08);if(M.read)k.t=mix(k.t,Math.min(k.t,READ),M.read);k.hx=B.x+B.vx*tk;k.hy=Math.max(BR,B.y+B.vy*tk-.5*GRAV*tk*tk);
   if(pen){ // på straff måste målvakten chansa på en sida
-    const s=Math.sign(k.hx)||1,g=k.team===0&&!M.auto?(Math.abs(inp.x)>.3?Math.sign(inp.x):0):Math.random()<.45+(k.team?M.level*.07:0)?s:Math.random()<.2?0:-s;k.t=.1;if(!g)k.st='run';else if(g!==s||Math.abs(k.hx)<.7){k.hx=g*2.300;k.hy=.8}}}
+    const s=Math.sign(k.hx)||1,g=k.team===0&&!M.auto?(Math.abs(inp.x)>.3?Math.sign(inp.x):0):Math.random()<.45+(k.team?M.level*.07:0)?s:Math.random()<.2?0:-s;k.t=.1;if(!g)k.st='run';else if(g!==s||Math.abs(k.hx)<.7){k.hx=g*2.300;k.hy=.8}else if(k.team&&M.read){k.t=0;k.x+=s*.45}}}
 // ---------- Nickar ----------
 const airborne=()=>!M.own&&!M.shot&&M.lob&&B.y>.9&&M.st==='play';
 // bollen är i huvudhöjd och någon är framme: målvakten först, annars duell mellan alla som är nära
@@ -240,9 +240,17 @@ function trick(){if(!live()||M.st==='aim'||waiting()||frozen())return;const p=M.
 function aim(){if(!live()||M.st==='aim'||frozen()&&!mine())return false;if(!mine()){if(M.recv?.team===0){const a=airborne();M.volley=a?2.600:1.500;note(a?'Nick väntar':'Direktskott väntar',1)}return false}
   if(M.set==='kick'){userPass(false);return false}
   const p=M.ctl,d=hyp(p.x,p.z);if(p.gk||d>36){const t=options(p).filter(c=>c.fwd>8&&c.d<50).sort((a,b)=>b.fwd+b.open*2-a.fwd-a.open*2)[0];if(t)passTo(p,t.o,true,.3);return false}
-  M.st='aim';M.pa=null;M.t=0;sight.ax=clamp(p.x*.1,-1,1);sight.ay=1.100;sound('heart');note('Dra för att sikta, släpp för att skjuta',2);return true}
+  M.st='aim';M.pa=null;M.t=0;sight.ax=clamp(p.x*.1,-1,1);sight.ay=1.100;M.from=[sight.ax,sight.ay];sound('heart');note('Dra för att sikta, släpp för att skjuta',2);return true}
 const spread2=p=>{const q=press(p);return(.12+hyp(p.x,goalZ(p.team)-p.z)*.021+(q<2.500?(2.500-q)*.14:0))*(1-ab(p,'shot')*.08)};
-function shoot2(){if(MODE!=='match'||M.st!=='aim')return;M.st='play';const p=M.ctl,r=spread2(p),a=rnd(0,6.283),q=Math.sqrt(Math.random())*r;shotAt(p,sight.ax+Math.cos(a)*q,Math.max(BR,sight.ay+Math.sin(a)*q),(M.set==='free'?22:CFG.shot)*(1+ab(p,'shot')*.018));M.slow=.3;M.snap=true;say('')}
+function shoot2(){if(MODE!=='match'||M.st!=='aim')return;M.st='play';const p=M.ctl,v=(M.set==='free'?22:CFG.shot)*(1+ab(p,'shot')*.018),held=M.t/(CFG.aimTime*(M.set?SETAIM:1));M.slow=.3;M.snap=true;say('');
+  if(M.t<.35&&hyp(sight.ax-M.from[0],sight.ay-M.from[1])<.4)return tapShot(p,v);
+  // ju längre man siktar, desto bättre hinner målvakten läsa skottet
+  M.read=clamp(held*1.300,0,1)*close(p)*DUEL.read;const r=spread2(p),a=rnd(0,6.283),q=Math.sqrt(Math.random())*r;shotAt(p,sight.ax+Math.cos(a)*q,Math.max(BR,sight.ay+Math.sin(a)*q),v);M.read=0}
+// Bara ett tryck: spelaren väljer själv hörn, åt styrspakens håll eller bort från målvakten, men med sämre precision än ett siktat skott
+const SETAIM=2.6,DUEL={lean:.3,read:1,tapRead:.8,e0:.6,e1:.035,side:[.8,2.8]},close=p=>clamp((17-hyp(p.x,p.z))/7,.05,1); // hur mycket målvakten hinner göra, mest nära målet
+// medan man siktar glider målvakten åt det håll man siktar, så det lönar sig att byta hörn i sista stund
+function lean(real){const k=teams[1][0],p=M.ctl;if(M.set==='pen'||M.so||k.st!=='run'||k.z>B.z-2)return;const x=clamp(B.x+(sight.ax-B.x)*(1-k.z/B.z)-k.x,-1,1);k.x+=Math.sign(x)*Math.min(Math.abs(x),DUEL.lean*(1-M.level*.4)*clamp((22-hyp(p.x,p.z))/12,0,1)*real)}
+function tapShot(p,v){M.read=close(p)*DUEL.tapRead;const k=teams[1][0],d=hyp(p.x,p.z),q=press(p),e=(DUEL.e0+d*DUEL.e1+(q<2.500?(2.500-q)*.15:0))*(1-ab(p,'shot')*.07),s=Math.abs(inp.x)>.35?Math.sign(inp.x):k.x>p.x*.15?-1:1;shotAt(p,s*rnd(...DUEL.side)+rnd(-e,e),Math.max(.2,(M.set==='free'?rnd(1.500,2.200):rnd(.3,1.700)+rnd(-e,e)*.6)),v);M.read=0}
 
 // ---------- Datorns hjärna ----------
 function meet(p,sp){ // var kan p möta bollen tidigast?
@@ -284,7 +292,7 @@ function step2(real){
   if(M.sw&&(M.sw.t-=real)<0){const f=M.sw.fn;M.sw=null;f()}if(M.rep){G.cheer=Math.max(0,G.cheer-real*.16);return replayStep(real)}
   M.slow=(M.slow||0)-real;if(M.pa){M.pa.slow+=M.pa.drag?real:0;if(!live()||!mine()&&!(!M.own&&M.recv?.team===0))M.pa=null}const dt=real*tempo();G.shake=Math.max(0,G.shake-real);G.cheer=Math.max(0,G.cheer-real*.16);G.net*=1-ease(5,dt);M.t+=real;
   if(M.st==='half'||M.st==='full'){for(const p of all){p.vx*=.95;p.vz*=.95}return}
-  if(M.st==='aim'&&M.t>CFG.aimTime*(M.set?2.200:1)){aimPtr=null;shoot2()}
+  if(M.st==='aim')lean(real);if(M.st==='aim'&&M.t>CFG.aimTime*(M.set?SETAIM:1)){aimPtr=null;shoot2()}
   if(M.st==='dead'&&M.t>.75&&M.after){$('fade').classList.add('on');if(M.t>1.050){const f=M.after;M.after=null;M.st='play';M.own=null;f();M.snap=true;$('fade').classList.remove('on');buttons()}}
   const wait=M.so?2.600:4,film=M.st==='goal'&&!M.so&&REC.n>20;if(film){if(!M.sw&&M.t>(M.goalTeam?3:4.100))wipe(startReplay)}else if(M.st==='goal'&&M.t>wait){$('fade').classList.add('on');if(M.t>wait+.25){$('fade').classList.remove('on');if(M.so){M.st='play';M.own=null;nextPen()}else kickoff(1-M.goalTeam)}}
   const on=M.st==='play'||M.st==='aim';
@@ -513,5 +521,5 @@ const ST={yaw:Math.PI,at:null,turn:false};
 function steer2(dt){const[x,y]=wish();if(hyp(x,y)<.12||M.snap){ST.yaw=M.yaw;ST.at=null}else{const a=Math.atan2(y,x);if(ST.at===null){ST.at=a;ST.yaw=M.yaw;ST.turn=false}if(Math.abs(wrap(a-ST.at))>.35)ST.turn=true;if(ST.turn){ST.at=a;ST.yaw+=wrap(M.yaw-ST.yaw)*ease(9,dt);if(Math.abs(wrap(M.yaw-ST.yaw))<.04)ST.turn=false}}
   const fx=Math.sin(ST.yaw),fz=Math.cos(ST.yaw);inp.x=fx*-y-fz*x;inp.z=fz*-y+fx*x}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-return{solhamn:()=>League.strip(SOL,Team.mainly()),starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);step2(dt)},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
+return{solhamn:()=>League.strip(SOL,Team.mainly()),starsOf,enter,leave,skip,REC,joy,step:dt=>{if(live()&&!M.auto&&!M.bot)steer2(dt);step2(dt)},draw,buttons,live,aim,shoot:shoot2,passDown,passUp,passMove,passStop,pick,trick,pause,sight,DUEL,aiming:()=>MODE==='match'&&M.st==='aim',M,teams,all,skill,shotAt,passTo,best,C,offLine,isOff,freeKick,penalty,shootout,foul,kickoff,whistleOff}
 })();
