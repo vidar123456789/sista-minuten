@@ -45,7 +45,7 @@ h1,#big{font-size:clamp(52px,15vw,104px);line-height:.92;font-weight:800;margin:
 @media(prefers-reduced-motion:reduce){#wipe{inset:0;background:var(--dark)}@keyframes wipe{0%{visibility:visible;transform:none;opacity:0}42%,58%{transform:none;opacity:1}100%{visibility:visible;transform:none;opacity:0}}}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #keys{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:center;margin:14px 0 0;text-align:left}
-#keys dt{color:var(--hot)}#keys dd{margin:0}
+#gfx{margin-top:14px}#keys[hidden]+#gfx,#gfx.pc{display:none}#gfx>div{display:inline-flex;align-items:center;border-radius:8px;overflow:hidden;background:#ffffff1f}#gfx b{padding:0 14px}#panel #gfx button{min-height:44px;font-size:18px;padding:0 15px;border-radius:0;background:none}#panel #gfx [aria-pressed=true]{background:#fff;color:var(--dark)}#panel #gxTip{margin:7px auto 0;font-size:16px;line-height:1.25;max-width:330px}#keys dt{color:var(--hot)}#keys dd{margin:0}
 .btn{position:fixed;border-radius:50%;border:3px solid #fff;color:#fff;font-family:inherit;font-weight:800;font-size:22px;line-height:1;display:grid;place-items:center;touch-action:none;background:#22123a80;padding:0}
 #shoot{right:20px;bottom:34px;width:104px;height:104px;background:#e0263cc7}
 #feint{right:128px;bottom:22px;width:76px;height:76px;font-size:17px}
@@ -194,10 +194,10 @@ body:not(.touch) .btn{display:none}
 @media(hover:hover){#panel .menu .art:hover{transform:translateY(-3px);filter:brightness(1.1)}}#panel .menu button:active{transform:scale(.97)}#panel .menu button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #panel .menu #go8::before,#panel .menu #go9::before{content:"";display:inline-block;width:1.25em;height:1.25em;margin-right:.4em;vertical-align:-.28em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 2v5h9V5h-2.500v3h-2V5zm0 14h10v-6H7z'/%3E%3C/svg%3E")}
 #panel .menu #go9::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M7 6h10c3.500 0 5.500 5 5.500 9 0 4.500-3.500 4.500-5 2l-1.300-2H7.800l-1.300 2c-1.500 2.500-5 2.500-5-2C1.500 11 3.500 6 7 6zm0 2.500V10H5.500v1.600H7v1.500h1.600v-1.500h1.500V10H8.600V8.500zM15.200 13a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm2.600-2.300a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z'/%3E%3C/svg%3E")}#panel .menu.help #go9::before{display:none}
-@media(max-width:699px),(max-height:699px){#acts.help .art{display:none!important}}
+@media(max-width:699px),(max-height:699px){#acts.menu.help .art{display:none!important}}
 @media(max-width:940px){#panel .menu .art{font-size:17px;white-space:nowrap}}@media(max-width:699px) and (min-height:481px){#panel .menu .art{order:0;font-size:20px}#panel .menu #go8,#panel .menu #go9{order:1}#acts.menu{--th:clamp(66px,12vh,108px);gap:8px;max-width:420px}#panel .menu .art,#panel .menu #go8,#panel .menu #go9{grid-column:span 3}#panel .menu #go{grid-column:1/-1;min-height:54px}}
 @media(max-width:560px) and (min-height:481px) and (max-height:720px){#big{font-size:50px}#keys{font-size:16px;margin-top:8px}#panel .menu button{min-height:42px}#panel .menu #go{min-height:48px}#acts.menu{margin-top:10px}#panel{padding-bottom:14px}}
-@media(max-height:480px){h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#acts.menu{--th:min(86px,25vh);gap:7px}#panel .menu #go{grid-column:1/5;min-height:46px;font-size:21px}#panel .menu #go8{grid-column:5}#panel .menu #go9{grid-column:6}#panel .menu .art{order:1;font-size:17px;padding-bottom:6px;min-height:0}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
+@media(max-height:480px){#panel:has(.menu.help)>#lvl,#panel:has(.menu.help)>#info,#panel:has(.menu.help)>#lvlTip{display:none}#gfx{margin-top:7px}#panel #gfx button{min-height:40px}#panel #gxTip{max-width:none;margin-top:4px}h1,#big{font-size:44px}#panel{padding-top:30px;padding-bottom:12px}#panel{padding-left:10px;padding-right:10px}#panel button{min-height:44px;font-size:18px;padding:0 14px}#acts{margin-top:8px;gap:7px}#acts.menu{--th:min(86px,25vh);gap:7px}#panel .menu #go{grid-column:1/5;min-height:46px;font-size:21px}#panel .menu #go8{grid-column:5}#panel .menu #go9{grid-column:6}#panel .menu .art{order:1;font-size:17px;padding-bottom:6px;min-height:0}#keys{line-height:1.2}#lvl{margin-top:6px}#radar{width:60px;height:90px;top:56px}#keys{margin-top:6px;font-size:16px}#panel p{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -219,8 +219,8 @@ body:not(.touch) .btn{display:none}
   <h1 id="big">Sista minuten</h1>
   <p id="info">Spela en hel match, eller avgör en på tio sekunder.</p>
   <div id="lvlTip"></div><div id="lvl" role="group" aria-label="Motstånd"><button id="lv0">Lätt</button><button id="lv1">Medel</button><button id="lv2">Svår</button></div>
-  <dl id="keys"></dl>
-  <div id="acts"><button id="go">Spela ligan</button><button id="go5" class="art" hidden>Vänskapsmatch</button><button id="go10" class="art" hidden>Marknad</button><button id="go2" hidden></button><button id="go3" class="art" hidden>Mitt lag</button><button id="go4" class="art" hidden>Paket</button><button id="go7" class="art" hidden>Tröjor</button><button id="go6" class="art" hidden>Arena</button><button id="go11" hidden>Mot kompis</button><button id="go8" hidden>Sparkod</button><button id="go9" hidden>Styrning</button></div>
+  <dl id="keys"></dl><div id="gfx"><div role="group" aria-label="Grafik"><b>Grafik</b><button id="gx0" type="button">Sval</button><button id="gx1" type="button">Balans</button><button id="gx2" type="button">Skarp</button></div><p id="gxTip"></p></div>
+  <div id="acts"><button id="go">Spela ligan</button><button id="go5" class="art" hidden>Vänskapsmatch</button><button id="go10" class="art" hidden>Marknad</button><button id="go2" hidden></button><button id="go3" class="art" hidden>Mitt lag</button><button id="go4" class="art" hidden>Paket</button><button id="go7" class="art" hidden>Tröjor</button><button id="go6" class="art" hidden>Arena</button><button id="go11" hidden>Mot kompis</button><button id="go8" hidden>Sparkod</button><button id="go9" hidden>Inställningar</button></div>
 </div>
 <section id="team" aria-label="Mitt lag" hidden>
   <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
@@ -480,16 +480,27 @@ function pictures(dt){const slow=G.st==='aim'?CFG.aimSlow:G.slow>0?.3:1,sd=dt*sl
   const c=Math.max(0,G.clock),sec=60-Math.ceil(c);$('clock').textContent=sec>=60?'90:00':'89:'+String(sec).padStart(2,'0');$('clock').className=c<4&&isPlay()?'hot':'';$('feint').classList.toggle('wait',P.wait>0);
   if(G.lvl===0&&G.st==='play'&&Math.hypot(P.x,P.z)<23)say(touch?'Håll Skjut och dra för att sikta':'Håll musknappen, sikta och släpp');
   FX.focus=G.st==='aim'?Math.hypot(P.x,P.z):G.st==='end'&&G.win&&G.end>=1?eye3.distanceTo(e3.set(P.x,1,P.z)):0;FX.draw(dt)}
-// sänk skärpan stegvis, och sist skuggorna, om telefonen inte hinner med
-// om det inte hjälper (t.ex. strömsparläge som låser bildtakten) återställs allt
-const fx0=FX.q;let sharp=1,lag=.016,calm=0,before=0,tries=0;function adapt(dt){if(tries<0||dt<=0||dt>.2)return;lag=mix(lag,dt,.05);calm+=dt;if(calm<2.500)return;calm=0;
-  if(tries>=4&&lag>before*.92){tries=-1;sharp=1;FX.q=Math.min(fx0,1);sun.castShadow=true;size();return}if(lag<.0215)return;if(!tries)before=lag;tries++;if(FX.q){FX.q--;size()}else if(sharp>.5){sharp*=.8;size()}else if(sun.castShadow)sun.castShadow=false;else tries=-1}
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:2)*sharp);R.setSize(w,h,false);cam.aspect=w/h;FX.size()}
+// ---------- Bildkvalitet ----------
+// GFX: högsta skärpan på telefoner för valen Sval, Balans och Skarp (bildpunkter per CSS-punkt).
+// STEP: hinner telefonen inte med sänks bilden ett steg i taget: [skärpa, efterbehandling]. Flyter det bra igen höjs den.
+// Efterbehandlingen går aldrig under 1, för där görs kanterna mjuka.
+const GFX=[1.25,1.75,2.5],STEP=[[1,2],[1,1],[.86,1],[.72,1],[.62,1]],fx0=FX.q,gfx=()=>store.gfx??1;
+let grade=0,times=[],warm=0,slow=0,good=0,base=0,fails=0,up=false,held=false;
+const floor=()=>MOB&&!gfx()?1:0;
+function adapt(dt){if(dt<=0||dt>.2){warm=0;return}warm+=dt;if(warm<3)return;times.push(dt);if(times.length<120)return;const m=times.sort((a,b)=>a-b)[60];times=[];if(held)return; // mitten av 120 bilder, så att enstaka hack inte räknas
+  if(m>.0215){good=0;if(++slow<2)return;slow=0;base=base||m;if(up){up=false;fails++}
+    if(grade<STEP.length-1){grade++;size()}else if(m>base*.92){held=true;grade=1;size()}} // hjälper det inte är det strömsparläget som låser bildtakten: återställ
+  else{slow=0;if(grade>floor()&&m<.0185&&fails<2&&++good>=8){good=0;up=true;grade--;size()}}}
+function size(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,[k,q]=STEP[grade=Math.max(grade,floor())],s=MOB&&gfx()<2?1024:2048;warm=Math.min(warm,1.5);times=[];FX.q=Math.min(fx0,q);
+  if(sun.shadow.mapSize.x!==s){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.setScalar(s)}
+  R.setPixelRatio(Math.max(Math.min(d,1),Math.min(d,MOB?GFX[gfx()]:2)*k));R.setSize(w,h,false);cam.aspect=w/h;FX.size()}
+function gfxUi(){['Lugnast för batteriet, och telefonen håller sig svalare.','Skarp bild utan att telefonen jobbar för hårt.','Finast bild. Telefonen kan bli varm.'].forEach((t,i)=>{$('gx'+i).setAttribute('aria-pressed',gfx()===i);if(gfx()===i)$('gxTip').textContent=`${t} Just nu ritas ${Math.round(Math.min(1,R.getPixelRatio()/(devicePixelRatio||1))*100)} % av skärmens skärpa.`})}
+$('gfx').classList.toggle('pc',!MOB);[0,1,2].forEach(i=>$('gx'+i).onclick=()=>{store.gfx=i;save();sound('touch');grade=slow=good=base=fails=0;up=held=false;size();gfxUi()});
 addEventListener('resize',size);size();
 // högst 60 bilder i sekunden även på snabbare skärmar, 30 i menyn och nästan inga i paus. Bakom helskärmsvyer ritas ingenting.
 const rate=()=>MODE==='match'?Match.M.paused?4:60:MODE==='min'&&G.st==='menu'?30:60,covered=()=>!$('team').hidden||!$('mk').hidden||!$('league').hidden;
 let last=0,mark=0;function loop(t){requestAnimationFrame(loop);const gap=1000/rate();if(t-mark<gap-3)return;mark=t-mark>gap*2?t:mark+gap;
-  if(gap<17)adapt((t-last)/1000);const dt=Math.min(.04,(t-last)/1000||0),show=!covered();last=t;if(MODE==='match'){Match.step(dt);if(show)Match.draw(dt)}else if(MODE==='pack')Pack.frame(dt);else if(MODE==='arena')Grounds.frame(dt);else if(MODE==='kit')Wardrobe.frame(dt);else if(show){step(dt);pictures(dt)}crowdSound()}
+  if(gap<17)adapt((t-last)/1000);else warm=0;const dt=Math.min(.04,(t-last)/1000||0),show=!covered();last=t;if(MODE==='match'){Match.step(dt);if(show)Match.draw(dt)}else if(MODE==='pack')Pack.frame(dt);else if(MODE==='arena')Grounds.frame(dt);else if(MODE==='kit')Wardrobe.frame(dt);else if(show){step(dt);pictures(dt)}crowdSound()}
 
 // ---------- Styrning ----------
 let touch=matchMedia('(pointer:coarse)').matches,aimPtr=null,stickPtr=null,sx=0,sy=0,px=0,py=0;

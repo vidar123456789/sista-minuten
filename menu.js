@@ -60,7 +60,7 @@ async function draw(){try{await document.fonts?.load(`800 29px ${FACE}`)}catch{}
 
 // ---------- Styrningen: visas alltid där det finns plats, annars med en knapp ----------
 const roomy=()=>innerWidth>=700&&innerHeight>=700;let help=false;
-function keys(on=help){help=on;$('keys').hidden=!(help||roomy());$('acts').classList.toggle('help',help);$('go9').hidden=roomy();$('go9').textContent=help?'Stäng':'Styrning'}
+function keys(on=help){help=on;$('keys').hidden=!(help||roomy());$('acts').classList.toggle('help',help);$('go9').hidden=roomy();$('go9').textContent=help?'Stäng':'Inställningar';gfxUi()}
 $('go9').onclick=()=>{sound('touch');keys(!help)};addEventListener('resize',()=>{if(MODE==='min'&&$('acts').classList.contains('menu')&&!$('panel').hidden)keys()});
 return{draw,keys,open(){keys(false);draw()}}
 })();
