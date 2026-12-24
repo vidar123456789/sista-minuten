@@ -191,7 +191,7 @@ let store={best:0,mute:false};try{Object.assign(store,JSON.parse(localStorage.ge
 const save=()=>{try{localStorage.setItem('sista',JSON.stringify(store))}catch{}};
 
 // ---------- Inställningar att skruva på ----------
-const CFG={time:10,run:7.2,burst:10,tired:.72,burstTime:.34,burstWait:.95,shot:26,aimTime:1.900,aimSlow:.1,windup:.26,lunge:.32};
+const CFG={time:10,run:7.2,burst:.95,safe:.3,burstTime:.34,burstWait:.95,shot:26,aimTime:1.900,aimSlow:.1,windup:.26,lunge:.32};
 const GW=3.660,GH=2.440,BR=.16,GRAV=9.800,LEN=105,HW=34; // halva målbredden, målhöjd, bollens radie. Målet ligger på z = 0 och man anfaller mot -z.
 
 // ---------- Scen ----------
@@ -263,7 +263,7 @@ function party(){for(const c of cp)Object.assign(c,{x:rnd(-7,7),y:rnd(3,9),z:rnd
 function feint(){
   if(G.st!=='play'||P.wait>0)return;let x=inp.x,z=inp.z;const d=near();
   if(Math.abs(x)<.35){const s=d?Math.sign(P.x-d.x)||1:1;x=Math.abs(P.x)>15?-Math.sign(P.x):s;z=-.5}
-  const n=Math.hypot(x,z)||1;P.bx=x/n;P.bz=z/n;P.burst=CFG.burstTime;P.wait=CFG.burstWait;sound('touch')}
+  const n=Math.hypot(x,z)||1;P.bs=Math.max(4.2,Math.min(CFG.run,Math.hypot(P.vx,P.vz))*CFG.burst);P.bx=x/n;P.bz=z/n;P.burst=CFG.burstTime;P.wait=CFG.burstWait;sound('touch')}
 const near=()=>D.filter(d=>d.on&&d.st!=='down').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
 const spread=()=>{const d=Math.hypot(P.x,P.z),n=near(),q=n?Math.hypot(n.x-P.x,n.z-P.z):9;return .12+d*.021+(q<2.500?(2.500-q)*.14:0)};
 function aim(){if(G.st!=='play')return false;G.st='aim';G.aimT=0;G.ax=clamp(P.x*.1,-1,1);G.ay=1.100;sound('heart');say('Dra för att sikta, släpp för att skjuta');return true}
@@ -281,8 +281,8 @@ function step(real){
   // spelaren
   P.wait-=dt;P.burst-=dt;P.kick-=dt;let mx=inp.x,mz=inp.z;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   if(isPlay()){
-    if(P.burst>0){P.vx=mix(P.vx,P.bx*CFG.burst,ease(26,dt));P.vz=mix(P.vz,P.bz*CFG.burst,ease(26,dt))}
-    else{const k=ease(ml?8:4,dt),v=CFG.run*(P.wait>0?CFG.tired:1);P.vx=mix(P.vx,mx*v,k);P.vz=mix(P.vz,mz*v,k)}
+    if(P.burst>0){P.vx=mix(P.vx,P.bx*P.bs,ease(16,dt));P.vz=mix(P.vz,P.bz*P.bs,ease(16,dt))}
+    else{const k=ease(ml?8:4,dt),v=CFG.run;P.vx=mix(P.vx,mx*v,k);P.vz=mix(P.vz,mz*v,k)}
   }else if(G.st==='end'&&G.win){const s=G.end<2.600?1:0,tx=Math.sign(P.x||1)*9,d=Math.hypot(tx-P.x,7-P.z);P.vx=mix(P.vx,d>1?(tx-P.x)/d*6*s:0,ease(4,dt));P.vz=mix(P.vz,d>1?(7-P.z)/d*6*s:0,ease(4,dt))}
   else{P.vx*=1-ease(3,dt);P.vz*=1-ease(3,dt)}
   P.x=clamp(P.x+P.vx*dt,-33,33);P.z=clamp(P.z+P.vz*dt,.5,50);
@@ -298,7 +298,7 @@ function step(real){
       const ex=gx-d.x,ez=gz-d.z,e=Math.hypot(ex,ez)||1,s=d.sp*Math.min(1,e/1.200);vx=ex/e*s;vz=ez/e*s;
       if(q<2.500&&d.ready<=0&&P.wait<.35&&!D.some(o=>o!==d&&o.on&&(o.st==='wind'||o.st==='lunge'))){d.st='wind';d.t=Math.max(CFG.windup,.46-G.lvl*.03)}}
     else if(d.st==='wind'){vx=d.vx*.5;vz=d.vz*.5;if(d.t<=0){d.st='lunge';d.t=CFG.lunge;d.lx=dx/q*9;d.lz=dz/q*9}}
-    else if(d.st==='lunge'){vx=d.lx;vz=d.lz;if(isPlay()&&q<.95&&P.burst<=0){d.st='rest';d.t=.8;B.vx=d.lx;B.vz=d.lz;B.vy=1.500;finish(false,'Bollen borta','Backen hann före.')}else if(d.t<=0){d.st=q<2.600?'down':'rest';d.t=d.st==='down'?1.500:.6}}
+    else if(d.st==='lunge'){vx=d.lx;vz=d.lz;if(isPlay()&&q<.95&&P.burst<=-CFG.safe){d.st='rest';d.t=.8;B.vx=d.lx;B.vz=d.lz;B.vy=1.500;finish(false,'Bollen borta','Backen hann före.')}else if(d.t<=0){d.st=q<2.600?'down':'rest';d.t=d.st==='down'?1.500:.6}}
     else if(d.t<=0&&d.st!=='run'){d.st='run';d.ready=.7}
     const k=ease(d.st==='lunge'?30:7,dt);d.vx=mix(d.vx,vx,k);d.vz=mix(d.vz,vz,k);
     for(const o of D)if(o!==d&&o.on){const a=d.x-o.x,b=d.z-o.z,c=Math.hypot(a,b);if(c<1.200&&c>0){d.x+=a/c*(1.200-c)*.3;d.z+=b/c*(1.200-c)*.3}}
@@ -306,7 +306,7 @@ function step(real){
   // målvakten
   const k=K;k.t-=dt;
   if(isPlay()&&k.st==='set'){const d=Math.hypot(P.x,P.z),out=clamp((15-d)*.35,0,3.200),g=d||1,tx=P.x/g*(1.100+out),tz=.7+P.z/g*out;const ex=tx-k.x,ez=tz-k.z,e=Math.hypot(ex,ez),s=Math.min(3.400,e*6);if(e>.01){k.x+=ex/e*s*dt;k.z+=ez/e*s*dt}
-    if(Math.hypot(P.x-k.x,P.z-k.z)<1.250){if(P.burst>0){k.st='beat';k.t=1.300;k.dir=Math.sign(k.x-P.x)||1}else finish(false,'Målvakten tog den','Skjut tidigare eller finta runt.')}}
+    if(Math.hypot(P.x-k.x,P.z-k.z)<1.250){if(P.burst>-CFG.safe){k.st='beat';k.t=1.300;k.dir=Math.sign(k.x-P.x)||1}else finish(false,'Målvakten tog den','Skjut tidigare eller finta runt.')}}
   else if(k.st==='read'&&k.t<=0){const d=k.hx-k.x;if(Math.abs(k.hx)>GW+.75||k.hy>GH+.7)k.st='watch';else{k.st='dive';k.t=0;k.side=k.dir=Math.sign(d)||1;k.block=nearBody(d);k.th=diveAngle(d,k.hy)}}
   else if(k.st==='beat'&&k.t<=0)k.st='set';
   if(k.st==='dive'){k.t+=dt*2;k.x+=k.dir*Math.min(Math.abs(k.hx-k.x),3.400*k.pow*dt)}
@@ -364,7 +364,7 @@ function pictures(dt){const slow=G.st==='aim'?CFG.aimSlow:G.slow>0?.3:1,sd=dt*sl
   else if(G.st==='end'&&G.win){ // målfirande: framifrån med publiken bakom
     e3.set(P.x*.9+Math.sin(G.end*.5)*.8,1.500,P.z+4.600);l3.set(P.x,asp<.8?.35:.8,P.z);rate=7;if(G.cut!==1){G.cut=1;eye3.copy(e3);look.copy(l3)}}
   else if(G.st==='end'){e3.set(P.x-fx*6,2.600,P.z-fz*6);l3.set(P.x+fx*3,1,P.z+fz*3);rate=3}
-  else{e3.set(P.x-fx*5.400-P.vx*.05,2.550,P.z-fz*5.400);l3.set(P.x+fx*5.500,1.050,P.z+fz*5.500);tf+=G.near*3+(P.burst>0?5:0)}
+  else{e3.set(P.x-fx*5.400-P.vx*.05,2.550,P.z-fz*5.400);l3.set(P.x+fx*5.500,1.050,P.z+fz*5.500);tf+=G.near*3}
   eye3.lerp(e3,ease(rate,dt));look.lerp(l3,ease(rate*1.200,dt));fov=mix(fov,tf,ease(8,dt));cam.fov=fov;cam.updateProjectionMatrix();cam.position.copy(eye3);
   if(G.shake>0&&!still)cam.position.add(vA.set(rnd(-1,1),rnd(-1,1),0).multiplyScalar(G.shake*.12));cam.lookAt(look);
   h.r.visible=!(G.st==='aim'||G.st==='shot'&&G.t<.12)||Math.hypot(eye3.x-P.x,eye3.z-P.z)>1.500;
