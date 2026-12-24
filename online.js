@@ -4,11 +4,19 @@
 const Online=(()=>{
 // ---------- Inställningar att skruva på ----------
 const SERVER='wss://sista-minuten.fotbollskompis.workers.dev'; // servern hos Cloudflare, koden ligger i mappen server
-const VERSION=1,RATE=.05,AZ='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // VERSION: höj när meddelandena ändras
+const VERSION=2,RATE=.05,AZ='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // VERSION: höj när meddelandena ändras
 const NET={min:45,max:260,fix:.15,jump:3.5}; // gästens bild ligger så många ms efter, och hur fort den egna spelaren rättas mot värden
 const server=/^(localhost|127\.0\.0\.1|vidar123456789\.github\.io)$/.test(location.hostname)?SERVER:''; // servern släpper bara in de här sidorna, på andra göms knappen
 const X=Match,M=X.M,all=X.all,hyp=Math.hypot,now=()=>performance.now(),num=(v,a,b)=>clamp(+v||0,a,b),clean=(s,n)=>String(s??'').replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,n);
-let ws=null,role='',code='',me='',foe=null,phase='',tries=0,seq=0,T0=0,heard=0,ended=false;
+let ws=null,role='',code='',me='',foe=null,phase='',tries=0,seq=0,T0=0,heard=0,ended=false,eq=false; // eq: lika bra lag, värden väljer
+
+// ---------- Lagen ----------
+// Det som skickas om laget: formation och de elva i startelvan som [nummer, position, nivåer]. Numret ger utseendet.
+const squad=()=>{const e=Subs.eleven(false);return{names:e.map(c=>c.n),fo:Team.data.fo,p:e.map(c=>[c.id,c.pos,...c.lv])}};
+// Allt från kompisen kontrolleras, så att ett trasigt meddelande aldrig ger omöjliga spelare
+const whole=(v,a,b,d)=>Number.isFinite(v)?clamp(Math.round(v),a,b):d;
+const read=m=>({fo:whole(m.fo,0,Team.FORMS.length-1,0),sq:[...Array(11)].map((_,i)=>{const a=Array.isArray(m.p?.[i])?m.p[i]:[];return{id:whole(a[0],0,2e9,i),pos:i?whole(a[1],1,7,Team.FORMS[0].at[i]):0,lv:[...Array(i?5:3)].map((_,j)=>whole(a[2+j],1,10,3))}})});
+const rate=t=>Team.teamRate({fo:t.fo,po:t.sq.map(c=>c.pos),lv:t.sq.map(c=>c.lv)}),same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
 
 // ---------- Uppkoppling ----------
 const pick5=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>AZ[b%AZ.length]).join('');
@@ -25,10 +33,10 @@ function connect(){const s=ws=new WebSocket(`${server}/rum/${code}?roll=${role==
 function close(){const s=ws;ws=null;phase='';if(s){try{if(s.readyState===1)s.send('{"k":"bye"}');s.close()}catch{}}}
 function lost(t){if(ended)return;ended=true;aimPtr=null;stick(null);if(M.st!=='off')M.st='full';X.buttons();openPanel({head:'Matchen är slut',txt:t,a:'Till menyn',af:mainMenu});close()}
 function got(m){const k=m.k;
-  if(k==='_in'){tries=0;put({k:'hej',v:VERSION,n:Team.data.name,kit:Shirt.code(Team.suit()),names:[...Team.data.names],touch})}
+  if(k==='_in'){tries=0;put({k:'hej',v:VERSION,n:Team.data.name,kit:Shirt.code(Team.suit()),...squad(),eq,touch})}
   else if(k==='_ut'){if(phase==='play'&&role==='host'&&!ended){off(true);say(`${foe.n} tappade kontakten. Datorn spelar vidare`);M.label=4}}
   else if(k==='hej'){if(m.v!==VERSION){tell('Ni har olika versioner av spelet. Stäng och öppna appen på båda telefonerna.',true);phase='';close();return ui()}
-    const kit=Shirt.read(m.kit)||Team.suit(),n=clean(m.n,16)||'Kompisen';foe={id:0,n,c:kit.shirt,c2:kit.c2,pat:kit.pat,col:kit.col,names:[...Array(11)].map((_,i)=>clean(m.names?.[i],12)||'Spelare '+(i+1)),touch:!!m.touch};
+    if(role==='guest')eq=!!m.eq;const kit=Shirt.read(m.kit)||Team.suit(),n0=clean(m.n,16),twin=same(n0,clean(Team.data.name,16)),n=twin||!n0?'Kompisen':n0;foe={id:0,n,me:twin?'Kompisen':Team.data.name,kit,...read(m),c:kit.shirt,c2:kit.c2,pat:kit.pat,col:kit.col,names:[...Array(11)].map((_,i)=>clean(m.names?.[i],12)||'Spelare '+(i+1)),touch:!!m.touch};
     if(role==='host'){if(phase==='play'&&!ended){off(false);M.duo.touch=foe.touch;put({k:'start',half:M.half});if(M.st==='half'||M.st==='full')report()}else start()}}
   else if(k==='bye')lost(`${foe?.n||'Kompisen'} lämnade matchen.`);
   else if(role==='host'){if(phase!=='play'||!M.duo)return;if(k==='c'){aimIn(m);X.remote({c:String(m.c),lob:!!m.lob,i:num(m.i??-1,-1,10)|0,x:num(m.x,-22,22),z:num(m.z,0,LEN),free:!!m.free,ax:num(m.ax,-5.5,5.5),ay:num(m.ay,.2,4),t:num(m.t,0,4),tap:!!m.tap})}
@@ -40,14 +48,14 @@ function got(m){const k=m.k;
 
 // ---------- Start, halvtid och slut ----------
 function start(){phase='play';ended=false;heard=now();$('on').hidden=true;document.activeElement?.blur?.();reset();
-  const host=role==='host';X.enter({level:.4,club:foe,duo:host?{host:true,flip:false,touch:foe.touch,u:{ctl:null,swap:0,volley:0,head:0,wantPass:0,queue:null,pa:null,inp:{x:0,z:0},aim:false,off:false},send:m=>put({...m,T:Math.round(now()-T0)})}:{guest:true}});
+  const host=role==='host';X.enter({level:.4,club:foe,duo:host?{host:true,eq,me:foe.me,flip:false,touch:foe.touch,u:{ctl:null,swap:0,volley:0,head:0,wantPass:0,queue:null,pa:null,inp:{x:0,z:0},aim:false,off:false},send:m=>put({...m,T:Math.round(now()-T0)})}:{guest:true,eq}});
   if(host)put({k:'start'})}
 const stat=v=>{const a=M.stats,o=1-v,s=a.poss[0]+a.poss[1]||1;return`Skott ${a.shots[v]}–${a.shots[o]}. Bollinnehav ${Math.round(a.poss[v]/s*100)} %. Offside ${M.calls.off[v]}–${M.calls.off[o]}. Regelbrott ${M.calls.foul[v]}–${M.calls.foul[o]}.`};
 function report(){const m={k:'end',full:M.st==='full',s:[M.score[1],M.score[0]],txt:stat(1)};put(m);ending({full:m.full,s:[...M.score],txt:stat(0)})}
 function ending(m){const[a,b]=[0,1].map(i=>num(m.s?.[i],0,99)),full=!!m.full,txt=String(m.txt||'').slice(0,160);aimPtr=null;stick(null);if(role==='guest'){EV.length=0;M.st=full?'full':'half';M.score[0]=a;M.score[1]=b;X.kit.score();sound('whistle')}X.buttons();if(full&&a>b){G.cheer=1;X.kit.party(M.ctl)}
   openPanel({head:!full?'Halvtid':a>b?'Seger!':a<b?'Förlust':'Oavgjort',txt:`${a}–${b} mot ${foe.n}. ${txt}`,a:full?'Spela igen':'Andra halvlek',af:()=>{if(role==='host')next();else{put({k:'next'});$('info').textContent='Startar …'}},b:full?'Meny':'Lämna matchen',bf:mainMenu})}
 function next(){if(M.st==='half'){X.second();put({k:'go'})}else if(M.st==='full'&&!ended)start()}
-function menu(){aimPtr=null;stick(null);if(M.st==='aim')M.st='play';openPanel({head:'Meny',txt:'Matchen fortsätter medan du är här.',a:'Spela vidare',af:()=>$('panel').hidden=true,b:'Lämna matchen',bf:mainMenu})}
+function menu(){aimPtr=null;stick(null);if(M.st==='aim')M.st='play';openPanel({head:'Meny',txt:`${eq?'Lika bra lag.':`${Team.data.name} ${rate({fo:Team.data.fo,sq:M.sq})} mot ${foe.n} ${rate(foe)}.`} Matchen fortsätter medan du är här.`,a:'Spela vidare',af:()=>$('panel').hidden=true,b:'Lämna matchen',bf:mainMenu})}
 
 // ---------- Värden ----------
 let acc=0,ackN=0,ackT=0;
@@ -102,7 +110,7 @@ function step(dt){if(phase!=='play')return;M.label-=dt;if(M.label<0&&M.label>-1)
   // den egna spelaren lyder direkt, utan att vänta på svaret från värden
   const p=mine,has=M.own===p,l=hyp(inp.x,inp.z),free=X.live()&&!M.set&&!p.gk&&p.st==='run'&&p.burst<=0&&p.push<=0&&M.recv!==p&&(l>.12||!!M.own);
   if(free){if(!Pd||Pd.i!==a.ctl){Pd={i:a.ctl,x:p.x+O.x,z:p.z+O.z,vx:p.vx,vz:p.vz,dir:p.dir};hist=[]}
-    const q=l>.12?Math.min(1,l):0,sp=q*(has?X.kit.USER.ball*(M.st==='aim'?.75:1)*(1-X.kit.DEF.cost*p.heavy):X.kit.USER.free)*X.kit.pace(p),e=ease(sp?8:6,dt);Pd.vx=mix(Pd.vx,l?inp.x/l*sp:0,e);Pd.vz=mix(Pd.vz,l?inp.z/l*sp:0,e);Pd.x=clamp(Pd.x+Pd.vx*dt,-HW+.35,HW-.35);Pd.z=clamp(Pd.z+Pd.vz*dt,.3,LEN-.3);hist.push({t:now(),x:Pd.x,z:Pd.z});if(hist.length>150)hist.shift();
+    const q=l>.12?Math.min(1,l):0,sp=q*(has?(X.kit.USER.ball+X.kit.ab(p,'drib')*.07)*(M.st==='aim'?.75:1)*(1-X.kit.DEF.cost*p.heavy*(1-X.kit.ab(p,'drib')*.05)):X.kit.USER.free)*X.kit.pace(p),e=ease(sp?8:6,dt);Pd.vx=mix(Pd.vx,l?inp.x/l*sp:0,e);Pd.vz=mix(Pd.vz,l?inp.z/l*sp:0,e);Pd.x=clamp(Pd.x+Pd.vx*dt,-HW+.35,HW-.35);Pd.z=clamp(Pd.z+Pd.vz*dt,.3,LEN-.3);hist.push({t:now(),x:Pd.x,z:Pd.z});if(hist.length>150)hist.shift();
     if(hyp(Pd.vx,Pd.vz)>.7)Pd.dir+=wr(Math.atan2(Pd.vx,Pd.vz)-Pd.dir)*ease(12,dt);O.x=Pd.x-p.x;O.z=Pd.z-p.z;p.vx=Pd.vx;p.vz=Pd.vz;p.dir=Pd.dir}
   else{if(Pd){Pd=null;hist=[]}const e=Math.exp(-9*dt);O.x*=e;O.z*=e}
   if(Old){const e=Math.exp(-9*dt),o=all[Old.i];Old.x*=e;Old.z*=e;o.x+=Old.x;o.z+=Old.z;if(hyp(Old.x,Old.z)<.02)Old=null}if(hyp(O.x,O.z)>7){O.x=O.z=0;Pd=null}p.x+=O.x;p.z+=O.z;
@@ -118,7 +126,9 @@ function ui(){const w=phase==='code'||phase==='join';$('onNew').hidden=$('onJoin
 function open(){document.activeElement?.blur?.();phase='';ui();tell('');$('panel').hidden=true;$('on').hidden=false}
 function back(){close();$('on').hidden=true;mainMenu()}
 const token=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>AZ[b%AZ.length]).join('');
-$('onMake').onclick=()=>{sound('touch');role='host';code=pick5();me=token();tries=0;phase='code';ui();connect()};
+const pickEq=v=>{store.onEq=v;$('onOwn').setAttribute('aria-pressed',!v);$('onEq').setAttribute('aria-pressed',v);$('onHow').textContent=v?'Alla spelare är lika bra. Tröjor, namn och formation är era egna.':'Era egna spelare med sina egenskaper, er formation och era tröjor.'};
+$('onOwn').onclick=()=>{pickEq(false);save()};$('onEq').onclick=()=>{pickEq(true);save()};pickEq(!!store.onEq);
+$('onMake').onclick=()=>{sound('touch');role='host';eq=!!store.onEq;code=pick5();me=token();tries=0;phase='code';ui();connect()};
 const typed=()=>$('onIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 $('onIn').oninput=()=>{const t=typed();if($('onIn').value!==t)$('onIn').value=t;$('onGo').disabled=t.length<5;tell('')};
 const join=()=>{code=typed();if(code.length<5)return;sound('touch');document.activeElement?.blur?.();role='guest';me=token();tries=0;phase='join';ui();connect()};

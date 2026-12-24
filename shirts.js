@@ -38,6 +38,8 @@ const inkFor=(a,b=a)=>{const d=k=>Math.min(con(k,a),con(k,b));return['#ffffff','
 function away(o,own){const far=(k,l)=>l.every(q=>near(k,q)>.5),alt=['#eef1f6','#ff7a1a','#1f6fe0','#2b3040'],c=far(o.shirt,own)?o.shirt:alt.find(k=>far(k,own))||alt[1],two=main(o).length>1;
   const c2=[o.c2,'#ffffff','#22123a','#ffd21f','#b6f23c','#1f6fe0'].find(k=>near(k,c)>.5&&(!two||far(k,own.slice(0,1))))||'#22123a';
   return{...o,shirt:c,c2,ink:inkFor(c,two?c2:c),sock:c,shorts:near(c,'#ffffff')>.35?'#ffffff':'#22123a'}}
+// kompisens egen tröja. Den behålls precis som den är, om den inte är för lik vår
+const visit=(o,own)=>own.every(q=>near(o.shirt,q)>.5)&&(main(o).length<2||near(o.c2,own[0])>.5)?{...o}:away(o,own);
 const pat=o=>PAT[o.pat]||PAT[0],trim=o=>pat(o).swap?o.shirt:o.c2||o.ink;
 // kanten där ärmen är sydd i kroppen
 const seam=x=>{x.beginPath();x.moveTo(200,240);x.lineTo(296,240);x.quadraticCurveTo(372,380,296,506);x.lineTo(200,506);x.closePath()};
@@ -61,4 +63,4 @@ function icon(cv,o,plain){const x=cv.getContext('2d'),W=cv.width,p=pat(o);x.setT
 const PARTS=['shirt','c2','ink','shorts','sock'],code=o=>[o.pat,o.col,...PARTS.map(k=>o[k].slice(1)),o.brand].join('|');
 const clean=s=>String(s??'').replace(/[|\s]+/g,' ').trim().slice(0,14).toUpperCase();
 function read(s){const a=String(s).split('|');if(a.length<8||!PAT[+a[0]]||!a.slice(2,7).every(c=>/^[0-9a-f]{6}$/.test(c)))return null;const o={pat:+a[0],col:a[1]==='1'?1:0};PARTS.forEach((k,i)=>o[k]='#'+a[i+2]);o.brand=clean(a.slice(7).join(' '))||'KAFFE NORR';return o}
-return{main,inkFor,away,COLORS,PAT,PARTS,near,blend,paint,rim,icon,code,read,clean}})();
+return{main,inkFor,away,visit,COLORS,PAT,PARTS,near,blend,paint,rim,icon,code,read,clean}})();
