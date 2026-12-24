@@ -181,6 +181,11 @@ body:not(.touch) .btn{display:none}
 #ksActs{display:flex;gap:8px;margin-top:8px}#ks #ksGo,#ks #ksNew{flex:1;min-height:54px;font-size:22px;background:var(--hot);color:var(--dark)}#ks #ksGo.alt{background:#fff}#ks #ksGo:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}#ks #ksDrop{padding:0 18px}
 @media(max-height:480px),(min-aspect-ratio:23/20){#ksBox{position:absolute;right:0;top:0;bottom:0;width:min(50%,520px);display:flex;flex-direction:column;justify-content:center;padding:58px 14px 10px}#ksBox>*{width:100%}#ksPad{margin-right:min(50%,520px)}#ksMake{flex:0 1 auto}}
 @media(max-height:480px){#ksName{font-size:22px;margin-bottom:5px}#ksPane{margin-top:5px;height:min(206px,calc(100vh - 212px))}#ksPane .krow.two{grid-template-rows:1fr}#ks #ksParts button{min-height:46px;gap:3px}#ksParts i{width:16px;height:16px}#ksInks{margin-top:6px;gap:5px}#ks #ksInks button{min-height:36px}#ksText label{display:none}#ks #ksBrand{min-height:44px;margin-bottom:8px}#ks #ksGo,#ks #ksNew{min-height:46px;font-size:19px}}
+#on{position:fixed;inset:0;background:#22123a;overflow-y:auto;padding:10px 14px 16px}#on button,#on input{border:0;border-radius:8px;color:#fff;font:800 19px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif}#on button{min-height:50px;padding:0 18px;background:#ffffff26;cursor:pointer}#on .main{background:var(--hot);color:var(--dark)}#on button:disabled{background:#ffffff1f;color:#d9cdec;cursor:default}#on button:focus-visible,#on input:focus{outline:3px solid #fff}
+#on header{display:flex;align-items:center;gap:14px}#on h2{margin:0;font-size:28px}#on h3{margin:0;font-size:24px;line-height:1.1}#on p{margin:0;font-size:18px;line-height:1.3}#on p:empty,#on [hidden]{display:none}#on .bad{color:#ff9aa5}#onMsg,#on .tip{grid-column:1/-1}#on .tip{color:#d9cdec}
+#onMain{display:grid;gap:14px;max-width:820px;margin:14px auto 0}#on .sc{display:grid;gap:12px;align-content:start;background:#ffffff14;border-radius:12px;padding:16px 14px}#on .two{display:flex;gap:9px}#on .two .main{flex:1}#on input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:50px;padding:0 12px;background:#0000004d;font-size:26px;letter-spacing:.14em;text-transform:uppercase;user-select:text;-webkit-user-select:text}#on input::placeholder{color:#d9cdec;letter-spacing:0;text-transform:none}
+#onWait{grid-column:1/-1;text-align:center}#on #onCode{font:800 64px/1 "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.14em;margin-right:-.14em;color:var(--hot);user-select:text;-webkit-user-select:text}@media(min-width:640px){#onMain{grid-template-columns:1fr 1fr;align-items:start}}
+#panel .menu #go11{grid-column:1/-1;order:2}@media(max-width:699px) and (min-height:481px){#panel .menu #go11{order:0}}
 /* menyns bildknappar: bilden ligger i --art och ritas av menu.js */
 #acts.menu{--th:118px;display:grid;grid-template-columns:repeat(6,1fr);gap:9px;max-width:960px;margin-left:auto;margin-right:auto}
 #panel .menu button{padding:0 6px;min-height:46px;font-size:19px;border-radius:10px}#panel .menu #go{grid-column:1/5;min-height:58px;font-size:25px}#panel .menu .art{order:1}#panel .menu #install,#panel .menu #fresh{order:2}#panel .menu #install{grid-column:1/-1}#panel .menu #go8{grid-column:5}#panel .menu #go9{grid-column:6}@media(min-width:700px) and (min-height:700px){#panel .menu #go{grid-column:1/6}#panel .menu #go8{grid-column:6}}
@@ -215,7 +220,7 @@ body:not(.touch) .btn{display:none}
   <p id="info">Spela en hel match, eller avgör en på tio sekunder.</p>
   <div id="lvlTip"></div><div id="lvl" role="group" aria-label="Motstånd"><button id="lv0">Lätt</button><button id="lv1">Medel</button><button id="lv2">Svår</button></div>
   <dl id="keys"></dl>
-  <div id="acts"><button id="go">Spela ligan</button><button id="go5" class="art" hidden>Vänskapsmatch</button><button id="go10" class="art" hidden>Marknad</button><button id="go2" hidden></button><button id="go3" class="art" hidden>Mitt lag</button><button id="go4" class="art" hidden>Paket</button><button id="go7" class="art" hidden>Tröjor</button><button id="go6" class="art" hidden>Arena</button><button id="go8" hidden>Sparkod</button><button id="go9" hidden>Styrning</button></div>
+  <div id="acts"><button id="go">Spela ligan</button><button id="go5" class="art" hidden>Vänskapsmatch</button><button id="go10" class="art" hidden>Marknad</button><button id="go2" hidden></button><button id="go3" class="art" hidden>Mitt lag</button><button id="go4" class="art" hidden>Paket</button><button id="go7" class="art" hidden>Tröjor</button><button id="go6" class="art" hidden>Arena</button><button id="go11" hidden>Mot kompis</button><button id="go8" hidden>Sparkod</button><button id="go9" hidden>Styrning</button></div>
 </div>
 <section id="team" aria-label="Mitt lag" hidden>
   <header><button id="tback" type="button">Klar</button><input id="tname" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Lagets namn"><div id="tp"><b id="tpts">0</b> p</div><button id="tpack" type="button">Paket</button></header>
@@ -254,6 +259,15 @@ body:not(.touch) .btn{display:none}
     <div class="sc"><h3>Spara eller flytta laget</h3><div id="svMine" class="who"></div><p>Koden innehåller hela laget och din plats i ligan. Den gäller som det ser ut nu, så gör en ny när du har spelat mer.</p>
       <div class="two"><button id="svCopy" class="main" type="button">Kopiera koden</button><button id="svShare" type="button">Skicka</button></div><p id="svDone" role="status"></p><textarea id="svCode" readonly rows="2" aria-label="Din sparkod"></textarea></div>
     <div class="sc"><h3>Hämta ett lag</h3><textarea id="svIn" rows="3" placeholder="Klistra in en sparkod här" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Klistra in en sparkod"></textarea><div id="svFound" class="who" hidden></div><p id="svMsg" role="status"></p><button id="svUse" class="main" type="button" hidden></button><button id="svUndo" type="button" hidden></button></div>
+  </div>
+</section>
+<section id="on" aria-label="Mot kompis" hidden>
+  <header><button id="onBack" type="button">Meny</button><h2>Mot kompis</h2></header>
+  <div id="onMain">
+    <div id="onNew" class="sc"><h3>Skapa en match</h3><p>Du får en kod att skicka till din kompis.</p><button id="onMake" class="main" type="button">Skapa match</button></div>
+    <div id="onJoin" class="sc"><h3>Gå med i en match</h3><p>Skriv koden som din kompis har fått.</p><div class="two"><input id="onIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" aria-label="Kod"><button id="onGo" class="main" type="button" disabled>Gå med</button></div></div>
+    <div id="onWait" class="sc" role="status" hidden><strong id="onCode"></strong><p id="onTxt"></p><div class="two"><button id="onShare" class="main" type="button">Skicka koden</button><button id="onStop" type="button">Avbryt</button></div></div>
+    <p id="onMsg" role="status"></p><p class="tip">Testversion: båda lagen är lika bra, och matchen ger inga poäng.</p>
   </div>
 </section>
 <section id="ks" aria-label="Matchtröjor" hidden>
@@ -330,7 +344,7 @@ const CN=170,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new TH
 // ---------- Omgång ----------
 const G={st:'menu',lvl:0,clock:CFG.time,ax:0,ay:1,aimT:0,slow:0,t:0,end:0,win:false,shake:0,net:0,nx:0,ny:0,cheer:0,near:0,cut:0};
 let MODE='min';
-function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').textContent=c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('go6').hidden=$('go7').hidden=$('go8').hidden=$('go9').hidden=$('go10').hidden=$('lvlTip').hidden=!menu;$('acts').classList.toggle('menu',!!menu);$('panel').hidden=false}
+function openPanel({head,txt,a,af,b,bf,c,cf,menu}){$('go3').hidden=!c;if(c)$('go3').textContent=c;if(c)$('go3').onclick=()=>{$('go3').blur();cf()};$('big').textContent=head;$('info').textContent=txt;$('go').textContent=a;$('go').onclick=()=>{$('go').blur();af()};$('go2').hidden=!b;if(b){$('go2').textContent=b;$('go2').onclick=()=>{$('go2').blur();bf()}}$('keys').hidden=$('lvl').hidden=$('go4').hidden=$('go5').hidden=$('go6').hidden=$('go7').hidden=$('go8').hidden=$('go9').hidden=$('go10').hidden=$('lvlTip').hidden=!menu;$('go11').hidden=!menu||!Online.on;$('acts').classList.toggle('menu',!!menu);$('panel').hidden=false}
 function mainMenu(){MODE='min';Match.leave();G.lvl=0;setup();G.st='menu';$('board').hidden=true;say('');touchUi();
   openPanel({head:'Sista minuten',txt:`${League.label()}. Två lag går upp, två åker ner.`,a:'Spela ligan',af:()=>League.open(),c:'Mitt lag',cf:()=>Team.open(),menu:true});Team.apply();Menu.open()}
 const inp={x:0,z:0,keys:{}};
@@ -532,6 +546,7 @@ function sound(k){if(store.mute)return;try{audio();ac.resume();const t=ac.curren
 <script src="grounds.js"></script>
 <script src="wardrobe.js"></script>
 <script src="savecode.js"></script>
+<script src="online.js"></script>
 <script src="arenapics.js"></script>
 <script src="menu.js"></script>
 <script>

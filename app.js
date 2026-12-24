@@ -18,6 +18,6 @@
   let armed=false;const arm=()=>{if(!armed){armed=true;history.pushState({spel:1},'')}};
   addEventListener('pointerup',arm);
   addEventListener('popstate',()=>{armed=false;
-    if(MODE==='match'&&Match.live()){Match.pause();arm()}
-    else for(const[view,back]of[['bt','btBack'],['pk','pkBack'],['ks','ksBack'],['sv','svBack'],['ar','arBack'],['mk','mkBack'],['team','tback'],['league','lgBack']])if(!$(view).hidden){$(back).click();arm();break}});
+    if(MODE==='match'&&Match.live()&&$('panel').hidden){Match.pause();arm()}
+    else for(const[view,back]of[['bt','btBack'],['pk','pkBack'],['ks','ksBack'],['sv','svBack'],['on','onBack'],['ar','arBack'],['mk','mkBack'],['team','tback'],['league','lgBack']])if(!$(view).hidden){$(back).click();arm();break}});
 })();
