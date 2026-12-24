@@ -191,7 +191,7 @@ let store={best:0,mute:false};try{Object.assign(store,JSON.parse(localStorage.ge
 const save=()=>{try{localStorage.setItem('sista',JSON.stringify(store))}catch{}};
 
 // ---------- Inställningar att skruva på ----------
-const CFG={time:10,run:7.2,burst:11.500,burstTime:.34,burstWait:.95,shot:26,aimTime:1.900,aimSlow:.1,windup:.26,lunge:.32};
+const CFG={time:10,run:7.2,burst:10,tired:.72,burstTime:.34,burstWait:.95,shot:26,aimTime:1.900,aimSlow:.1,windup:.26,lunge:.32};
 const GW=3.660,GH=2.440,BR=.16,GRAV=9.800,LEN=105,HW=34; // halva målbredden, målhöjd, bollens radie. Målet ligger på z = 0 och man anfaller mot -z.
 
 // ---------- Scen ----------
@@ -282,7 +282,7 @@ function step(real){
   P.wait-=dt;P.burst-=dt;P.kick-=dt;let mx=inp.x,mz=inp.z;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   if(isPlay()){
     if(P.burst>0){P.vx=mix(P.vx,P.bx*CFG.burst,ease(26,dt));P.vz=mix(P.vz,P.bz*CFG.burst,ease(26,dt))}
-    else{const k=ease(ml?8:4,dt);P.vx=mix(P.vx,mx*CFG.run,k);P.vz=mix(P.vz,mz*CFG.run,k)}
+    else{const k=ease(ml?8:4,dt),v=CFG.run*(P.wait>0?CFG.tired:1);P.vx=mix(P.vx,mx*v,k);P.vz=mix(P.vz,mz*v,k)}
   }else if(G.st==='end'&&G.win){const s=G.end<2.600?1:0,tx=Math.sign(P.x||1)*9,d=Math.hypot(tx-P.x,7-P.z);P.vx=mix(P.vx,d>1?(tx-P.x)/d*6*s:0,ease(4,dt));P.vz=mix(P.vz,d>1?(7-P.z)/d*6*s:0,ease(4,dt))}
   else{P.vx*=1-ease(3,dt);P.vz*=1-ease(3,dt)}
   P.x=clamp(P.x+P.vx*dt,-33,33);P.z=clamp(P.z+P.vz*dt,.5,50);
