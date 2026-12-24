@@ -129,5 +129,7 @@ $('tname').oninput=()=>{T.name=text($('tname').value,16,'Norrvik');changed()};$(
 $('pname').oninput=()=>{T.names[sel]=text($('pname').value,12,NAMES[sel]);changed();render()};$('pname').onblur=render;
 for(const i of['tname','pname'])$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('team').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
-return{save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
+// byter ut hela laget mot ett från en sparkod. Räknaren höjs, så att kontots sparning följer med
+function restore(v){const r=T.rev;T=norm(v);T.rev=Math.max(r,T.rev);changed()}
+return{plain,norm,restore,save:changed,build,ground,FOUND,open,close,apply,sync,award,pens,strip,short,gift,buy,canBuy,swap,sell,sellBtn,weakest,rating,rateOf,chances,facts,make,RAR,PACKS,GROUP,SPOTS,CAP,look:i=>lookOf(T.seed[i]),names:i=>T.names[i],kit:()=>[kitNow().shirt,kitNow().ink],kitId:kitSig,suit:()=>({...kitNow()}),mainly,keeper,inkOn:c=>c==='#b6f23c'||c==='#ff7a1a'?'#22123a':'#ffffff',kits:kitsAll,canKit,buyKit,useKit,dropKit,FREE:FREE.length,freeName:i=>KITS[i][2],skills:i=>Object.fromEntries(attrs(i).map(([k],j)=>[k,T.lv[i][j]])),get data(){return T},set data(v){T=norm(v);keep();apply()}}
 })();
