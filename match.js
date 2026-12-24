@@ -43,13 +43,13 @@ function build(){
   if(all.length)return;
   for(let t=0;t<2;t++)FORM.forEach(([u,v],i)=>{const gk=i===0;
     const h=suit(t,i);
-    const p={team:t,i,gk,u,v,h,worn:t?foeSign():sign(i),x:0,z:0,vx:0,vz:0,dir:0,st:'run',t:0,ready:0,burst:0,wait:0,bx:0,bz:0,trick:'',safe:0,jump:0,kick:0,ox:0,oz:0,ot:0,think:0,prog:0,side:1,hx:0,hy:0,hold:0,lx:0,lz:0};all.push(p);teams[t].push(p)})}
+    const p={team:t,i,gk,u,v,h,worn:t?foeSign():sign(i),x:0,z:0,vx:0,vz:0,dir:0,st:'run',t:0,ready:0,burst:0,wait:0,bx:0,bz:0,trick:'',safe:0,jump:0,push:0,hit:null,px:0,pz:0,kick:0,ox:0,oz:0,ot:0,think:0,prog:0,side:1,hx:0,hy:0,hold:0,lx:0,lz:0};all.push(p);teams[t].push(p)})}
 const show=v=>all.forEach(p=>p.h.r.visible=v);
 function hideMinute(){for(const p of[P,...D,K])p.h.r.visible=false;ring.visible=aimer.visible=false}
 const home=(p,k=1)=>({x:p.u*HW*(p.team?-1:1),z:p.team?p.v*k*LEN:LEN-p.v*k*LEN});
 
 // ---------- Matchens gång ----------
-function reset(p,x,z){REC.n=0;Object.assign(p,{x,z,vx:0,vz:0,dir:p.team?0:Math.PI,st:'run',t:0,ready:rnd(.4,1),burst:0,safe:0,wait:0,kick:0,prog:0,hold:0,think:.4})}
+function reset(p,x,z){REC.n=0;Object.assign(p,{x,z,vx:0,vz:0,dir:p.team?0:Math.PI,st:'run',t:0,ready:rnd(.4,1),burst:0,safe:0,push:0,hit:null,wait:0,kick:0,prog:0,hold:0,think:.4})}
 function kickoff(team){endReplay();
   // alla på egen planhalva, motståndarna utanför mittcirkeln. Matchen startar med första passningen.
   all.forEach(p=>{const h=home(p,.7);reset(p,h.x,h.z)});const a=att(team),c=teams[team][9],m=teams[team][5];M.mate=m;
@@ -201,6 +201,15 @@ function skill(p,x,z){ // fint: framåt överstegsfint, åt sidan snabb vändnin
   if(p.wait>0||p.st!=='run')return false;let l=hyp(x,z);const fx=Math.sin(p.dir),fz=Math.cos(p.dir);if(l<.25){x=fx;z=fz;l=1}x/=l;z/=l;const c=x*fx+z*fz;p.trick=c>.6?'step':c<-.3?'spin':'cut';
   p.side=Math.sign(x*fz-z*fx)||1;if(p.trick==='spin'){x=fx*.55+fz*p.side*.8;z=fz*.55-fx*p.side*.8}
   p.bs=Math.max(TRICK.min,hyp(p.vx,p.vz)*TRICK[p.trick]);p.bx=x;p.bz=z;p.safe=(p.trick==='spin'?.46:p.trick==='step'?.4:.32)+TRICK.safe;p.burst=p.len=p.trick==='spin'?.46:p.trick==='step'?.4:.32;p.wait=p.len+.65;sound('touch');return true}
+// Axel mot axel: när man är tätt inpå bollföraren. Lättare från sidan eller framifrån, svårare och större risk för frispark bakifrån
+const PUSH={near:1.45,time:.36,win:.6,behind:.25,rest:.75,foul:.03,foulBehind:.18};
+function shove(p,o){const x=o.x-p.x,z=o.z-p.z,l=hyp(x,z)||1;p.px=o.px=x/l;p.pz=o.pz=z/l;p.push=PUSH.time;p.hit=o;p.ready=PUSH.rest;p.vx+=p.px*2;p.vz+=p.pz*2}
+function impact(p){const o=p.hit;p.hit=null;if(M.own!==o||M.st!=='play'||gap(p,o)>PUSH.near+.35)return;
+  if(o.safe>0){p.vx*=.3;p.vz*=.3;return note('Bortdribblad',.9)}
+  const behind=p.px*Math.sin(o.dir)+p.pz*Math.cos(o.dir)>.75;o.push=PUSH.time;G.shake=Math.max(G.shake,.08);sound('touch');
+  if(Math.random()<(behind?PUSH.foulBehind:PUSH.foul)*(1-ab(p,'def')*.08)){p.lx=p.px*4;p.lz=p.pz*4;return foul(p,o)}
+  if(Math.random()<(behind?PUSH.behind:PUSH.win)+ab(p,'def')*.05-(p.team?0:M.level*.05)){const vx=p.vx*.5+o.vx*.3-p.px*1.500,vz=p.vz*.5+o.vz*.3-p.pz*1.500;lose(o,p,vx,vz);B.vy=.6;o.vx+=p.px*3;o.vz+=p.pz*3;note('Axel mot axel!',1)}
+  else{o.vx=o.vx*.55+p.px*1.800;o.vz=o.vz*.55+p.pz*1.800;note('Motståndaren stod emot',.9)}}
 function dive2(p,x,z){const l=hyp(x,z)||1;p.st='lunge';p.t=CFG.lunge;p.lx=x/l*9;p.lz=z/l*9}
 function lose(p,d,vx,vz){M.own=null;M.off=[];M.kicker=p;M.kt=0;M.touch=d.team;M.recv=null;M.set=null;B.vx=vx;B.vz=vz;B.vy=1.200;p.st='rest';p.t=.7;p.burst=p.safe=0;if(M.st==='aim'){M.st='play';aimPtr=null}sound('touch');buttons()}
 
@@ -216,7 +225,7 @@ function passUp(){const q=M.pa;M.pa=null;if(!q||!live()||M.st==='aim')return;q.l
 const passStop=()=>{M.pa=null};
 const tempo=()=>M.st==='aim'?CFG.aimSlow:M.slow>0?.35:M.pa?.drag&&M.pa.slow<AIM.slowTime?AIM.slow:1;
 function trick(){if(!live()||M.st==='aim'||waiting()||frozen())return;const p=M.ctl;if(airborne()){if(M.recv?.team!==0)M.head=1.400;return}if(mine()){if(!p.gk&&skill(p,inp.x,inp.z))note({step:'Överstegsfint',cut:'Snabb vändning',spin:'Snurrfint'}[p.trick],.9)}
-  else if(M.own?.team!==0&&p.st==='run'&&p.ready<=0){const x=B.x+B.vx*.1+(M.own?M.own.vx*.18:0)-p.x,z=B.z+B.vz*.1+(M.own?M.own.vz*.18:0)-p.z;hyp(x,z)<6?dive2(p,x,z):dive2(p,Math.sin(p.dir),Math.cos(p.dir))}}
+  else if(M.own?.team!==0&&p.st==='run'&&p.ready<=0){if(M.own&&!M.own.gk&&gap(p,M.own)<PUSH.near)return shove(p,M.own);const x=B.x+B.vx*.1+(M.own?M.own.vx*.18:0)-p.x,z=B.z+B.vz*.1+(M.own?M.own.vz*.18:0)-p.z;hyp(x,z)<6?dive2(p,x,z):dive2(p,Math.sin(p.dir),Math.cos(p.dir))}}
 function aim(){if(!live()||M.st==='aim'||frozen()&&!mine())return false;if(!mine()){if(M.recv?.team===0){const a=airborne();M.volley=a?2.600:1.500;note(a?'Nick väntar':'Direktskott väntar',1)}return false}
   if(M.set==='kick'){userPass(false);return false}
   const p=M.ctl,d=hyp(p.x,p.z);if(p.gk||d>36){const t=options(p).filter(c=>c.fwd>8&&c.d<50).sort((a,b)=>b.fwd+b.open*2-a.fwd-a.open*2)[0];if(t)passTo(p,t.o,true,.3);return false}
@@ -282,7 +291,7 @@ function step2(real){
 
   const windT=[0,1].map(t=>teams[t].some(p=>p.st==='wind'||p.st==='lunge'));
   for(const p of all){
-    p.wait-=dt;p.burst-=dt;p.safe-=dt;p.jump-=dt;p.kick-=dt;p.ready-=dt;if(!p.gk&&p.st!=='run')p.t-=dt;p.ot-=dt;if(p.ot<0){p.ot=rnd(1.500,4);p.ox=rnd(-5,5);p.oz=rnd(-4,4)+(p.v>.55&&own?.team===p.team&&Math.random()<.45?att(p.team)*9:0)}
+    p.wait-=dt;p.burst-=dt;p.safe-=dt;p.jump-=dt;p.push-=dt;if(p.hit&&p.push<PUSH.time-.1)impact(p);p.kick-=dt;p.ready-=dt;if(!p.gk&&p.st!=='run')p.t-=dt;p.ot-=dt;if(p.ot<0){p.ot=rnd(1.500,4);p.ox=rnd(-5,5);p.oz=rnd(-4,4)+(p.v>.55&&own?.team===p.team&&Math.random()<.45?att(p.team)*9:0)}
     let x=0,z=0,s=0;const L=lvl(p.team),user=p===M.ctl&&!M.auto,has=own===p;
     const go=(tx,tz,v,slow=1.200)=>{const a=tx-p.x,b=tz-p.z,l=hyp(a,b);if(l<.15){s=0;return}x=a/l;z=b/l;s=v*Math.min(1,l/slow)};
     if(M.st==='goal'){const c=M.cel;if(p===M.scorer){if(M.t<3.200)go(c.x,c.z,6.300,1.600)}else if(p.team===M.goalTeam&&!p.gk&&M.t>.6){const b=1.500+p.i%3,w=(p.i%4-1.500)*1.150;go(M.scorer.x-c.dx*b+c.dz*w,M.scorer.z-c.dz*b-c.dx*w,5.800)};if(p.gk&&p.st!=='run'){p.t-=dt;p.prog=Math.min(1,p.prog+dt/.32)}}
@@ -357,6 +366,7 @@ function drawPlayer(p,dt){
     if(p.kick>0){if(!p.kk)h.strike(true);p.kk=true}else p.kk=false;return}
   pose(h,v,dt);
   if(p.burst>0){const k=1-p.burst/p.len,s=Math.sin(k*Math.PI);if(p.trick==='spin'){r.rotation.y+=p.side*k*Math.PI*2;h.arms[0][0].rotation.z=-.9*s;h.arms[1][0].rotation.z=.9*s}else if(p.trick==='step'){const w=Math.sin(k*Math.PI*2);h.legs[k<.5?0:1][0].rotation.set(-.8*s,0,(k<.5?-1:1)*.7*Math.abs(w));h.hip.rotation.z=w*.25;h.hip.rotation.x=.3}else r.rotation.z=(Math.cos(p.dir)*p.bx-Math.sin(p.dir)*p.bz)*-s*.45}
+  if(p.push>0){const k=Math.sin(clamp(p.push/PUSH.time,0,1)*Math.PI),q=Math.cos(p.dir)*p.px-Math.sin(p.dir)*p.pz,w=Math.sin(p.dir)*p.px+Math.cos(p.dir)*p.pz;r.rotation.z-=q*k*.38;h.hip.rotation.x+=w*k*.35;const i=q<0?0:1;h.arms[i][0].rotation.set(-.35*k,0,(i?1:-1)*.18);h.arms[i][1].rotation.x=-1.500*k;h.arms[1-i][0].rotation.z=(i?-1:1)*.8*k}
   if(up){const k=clamp(1-p.jump/.45,0,1);r.position.y+=.4*up;h.hip.rotation.x=mix(-.28,.42,k)*up;h.head.rotation.x=mix(-.25,.35,k)*up;[-1,1].forEach((s,i)=>{h.arms[i][0].rotation.set(-.5*up,0,s*.75*up);h.arms[i][1].rotation.x=-.9*up;h.legs[i][0].rotation.x=mix(.35,-.15,k)*up*(i?1:.4);h.legs[i][1].rotation.x=.9*up*(i?1:.6)})}
   if(p.kick>0){if(!p.kk)h.strike(hyp(B.vx,B.vz)>17);p.kk=true}else p.kk=false;
   if(p.st==='wind'){h.hip.rotation.x=-.25;h.legs[1][0].rotation.x=.8}
@@ -369,7 +379,7 @@ let tick=0;
 // visar vem man siktar på: linje, landningsring vid inlägg och namnskylt
 function aimShow(q,c){
   const e=$('to');line.visible=!!q;land.visible=landDot.visible=!!q?.free;e.hidden=!q;const L0=c.team===0&&crossSpot(c)?'Inlägg':'Lyft',b=$('lift');if(b.textContent!==L0)b.textContent=L0;
-  const air=airborne(),ours=M.recv?.team===0,a=ours||M.own?.team===0,set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};set('shoot',air&&ours&&inBox(0,M.rx,M.rz)?'Nicka':'Skjut');set('feint',a?'Dribbla':air?'Nicka':'Tackla');
+  const air=airborne(),ours=M.recv?.team===0,a=ours||M.own?.team===0,set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};set('shoot',air&&ours&&inBox(0,M.rx,M.rz)?'Nicka':'Skjut');set('feint',a?'Dribbla':air?'Nicka':M.own?.team===1&&!M.own.gk&&gap(c,M.own)<PUSH.near?'Knuffa':'Tackla');
   if(!q)return;const x=q.free?q.x:q.o.x,z=q.free?q.z:q.o.z,dx=x-c.x,dz=z-c.z,l=hyp(dx,dz)||1;line.position.set(c.x+dx/2,.022,c.z+dz/2);line.scale.set(.13,Math.max(.1,l-1.200),1);line.rotation.set(-Math.PI/2,Math.atan2(dx,dz),0);
   if(q.free){land.position.set(x,.034,z);landDot.position.set(x,.034,z)}
   const n=Team.names(q.o.i);if(e.textContent!==n)e.textContent=n}
